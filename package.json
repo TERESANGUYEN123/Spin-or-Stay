@@ -1,0 +1,15 @@
+{
+  "name": "spin-or-stay",
+  "version": "1.0.0",
+  "description": "Classroom experiment on linear (expected) utility and the Herstein-Milnor independence axiom",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": "20.x || 22.x"
+  },
+  "dependencies": {
+    "pg": "^8.11.3"
+  }
+}

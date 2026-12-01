@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin or Stay</title>
+<style>
+  :root {
+    --bg: #1d1747;
+    --bg2: #2b2268;
+    --card: #ffffff;
+    --ink: #1a1a2e;
+    --muted: #6b6b80;
+    --gold: #ffc53d;
+    --top: #257de0;     /* top prize */
+    --mid: #f47230;     /* middle prize */
+    --none: #d9d9e0;    /* nothing */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", Roboto, sans-serif;
+    background: radial-gradient(ellipse at top, var(--bg2), var(--bg) 70%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wrap { width: 100%; max-width: 900px; padding: 20px 16px 40px; flex: 1; display: flex; flex-direction: column; }
+  h1 { font-size: clamp(34px, 7vw, 56px); margin: 10px 0 4px; letter-spacing: 0.5px; text-align: center; }
+  h1 .spin { color: var(--gold); }
+  h2 { font-size: clamp(22px, 4.5vw, 30px); margin: 6px 0 10px; text-align: center; }
+  p.lead { font-size: 18px; line-height: 1.55; color: #e6e3ff; text-align: center; max-width: 640px; margin: 8px auto; }
+  .panel { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 22px; margin: 16px auto; max-width: 640px; width: 100%; }
+  .btn {
+    display: inline-block; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 19px;
+    padding: 14px 34px; border-radius: 999px; background: var(--gold); color: #2a1e00;
+    box-shadow: 0 6px 0 #c48f00; transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c48f00; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .center { text-align: center; }
+  input[type=text] { font: inherit; font-size: 18px; padding: 12px 16px; border-radius: 12px; border: 0; width: 100%; max-width: 320px; }
+  .hidden { display: none !important; }
+  .small { font-size: 14px; color: #c9c4f0; }
+
+  /* prize cards (ranking) */
+  .prize-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
+  .prize-card {
+    background: var(--card); color: var(--ink); border-radius: 18px; padding: 22px 26px; width: 240px; cursor: pointer;
+    border: 4px solid transparent; text-align: center; transition: transform .1s, border-color .1s;
+  }
+  .prize-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+  .prize-card .icon { font-size: 54px; }
+  .prize-card .name { font-weight: 700; font-size: 20px; margin-top: 8px; }
+
+  /* game */
+  .topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .topbar .label { font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .progress { flex: 1; height: 10px; background: rgba(255,255,255,0.15); border-radius: 99px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--gold); width: 0%; transition: width .2s; }
+  .question { text-align: center; font-size: 22px; font-weight: 700; margin: 10px 0 14px; }
+  .duel { display: flex; gap: 18px; justify-content: center; align-items: stretch; flex-wrap: nowrap; }
+  .choice {
+    flex: 1 1 0; max-width: 380px; background: var(--card); color: var(--ink); border-radius: 22px; padding: 18px 16px 14px;
+    cursor: pointer; border: 5px solid transparent; transition: transform .1s, border-color .1s; text-align: center; user-select: none;
+  }
+  .choice:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .choice.picked { border-color: var(--gold); transform: scale(1.03); }
+  .choice svg { width: 100%; max-width: 260px; height: auto; display: block; margin: 0 auto; }
+  .vs { align-self: center; font-weight: 900; font-size: 26px; color: var(--gold); }
+  .legend { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .legend .item { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .legend .pct { color: var(--muted); font-size: 13px; }
+  .keys { text-align: center; margin-top: 14px; }
+  .fade { animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* final spin */
+  .spin-stage { position: relative; width: min(340px, 80vw); margin: 10px auto; }
+  .spin-stage svg { width: 100%; height: auto; display: block; }
+  .pointer { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); width: 0; height: 0;
+    border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid var(--gold); filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); z-index: 2; }
+  #spinGroup { transform-origin: 100px 100px; transition: transform 4.2s cubic-bezier(.12,.75,.12,1); }
+  .prize-won { font-size: 26px; font-weight: 800; text-align: center; margin-top: 10px; min-height: 40px; }
+
+  /* personal results */
+  .big-number { font-size: clamp(30px, 6vw, 46px); font-weight: 800; color: var(--gold); text-align: center; margin: 6px 0; }
+  .stat-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 14px 0; }
+  .stat { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 16px; min-width: 170px; text-align: center; }
+  .stat .v { font-size: 26px; font-weight: 800; }
+  .stat .l { font-size: 13px; color: #c9c4f0; }
+  .dotplot text { fill: #e6e3ff; font-size: 12px; }
+
+  @media (max-width: 560px) {
+    .duel { gap: 8px; }
+    .choice { padding: 10px 6px; border-width: 4px; }
+    .legend .item { font-size: 13px; }
+    .vs { font-size: 16px; }
+    .question { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. Welcome -->
+  <section id="s-welcome" class="fade">
+    <h1><span class="spin">Spin</span> or Stay?</h1>
+    <p class="lead">A quick game show about how you choose between prizes. About 75 rounds, ~8 minutes. There are no right or wrong answers — just go with your gut.</p>
+    <div class="panel center">
+      <label class="small" for="nick">Nickname (optional — shown only on the class results)</label><br><br>
+      <input id="nick" type="text" maxlength="24" placeholder="e.g. Lucky Panda" autocomplete="off"><br><br>
+      <button class="btn" id="btnStart">Let's play</button>
+    </div>
+  </section>
+
+  <!-- 2. Ranking check -->
+  <section id="s-rank" class="hidden fade">
+    <h2>Warm-up: which would you rather have?</h2>
+    <p class="lead">Tap one.</p>
+    <div class="prize-row" id="rankRow"></div>
+  </section>
+
+  <!-- 3. Instructions -->
+  <section id="s-instr" class="hidden fade">
+    <h2>How it works</h2>
+    <div class="panel">
+      <p class="lead" style="text-align:left">Each round shows <b>two prize wheels</b>. Tap the wheel you would rather spin.</p>
+      <div id="legendKey" class="legend" style="align-items:flex-start;margin:10px 0 6px 8px"></div>
+      <p class="lead" style="text-align:left">A wheel that is all one colour is a <b>sure thing</b>. Bigger slices mean bigger chances.</p>
+      <p class="lead" style="text-align:left">Don't calculate — just look and choose. Some rounds will look similar; that's on purpose.</p>
+      <p class="lead" style="text-align:left">At the end, <b>one round is picked at random and spun</b> for real (well, for pretend prizes 😉).</p>
+      <p class="small">Tip: on a laptop you can use the ← and → arrow keys.</p>
+    </div>
+    <div class="center"><button class="btn" id="btnBegin">Start the show</button></div>
+  </section>
+
+  <!-- 4. Game -->
+  <section id="s-game" class="hidden">
+    <div class="topbar">
+      <div class="label" id="roundLabel">Round 1</div>
+      <div class="progress"><div id="bar"></div></div>
+    </div>
+    <div class="question">Which wheel would you rather spin?</div>
+    <div class="duel" id="duel">
+      <div class="choice" id="cLeft"></div>
+      <div class="vs">or</div>
+      <div class="choice" id="cRight"></div>
+    </div>
+    <div class="keys small">← / → keys work too</div>
+  </section>
+
+  <!-- 4b. Halfway -->
+  <section id="s-half" class="hidden fade">
+    <h2>Halfway there! 🎉</h2>
+    <p class="lead">Nice work. Same game, one more round of wheels. Some may look familiar — just choose what you prefer right now.</p>
+    <div class="center"><button class="btn" id="btnContinue">Keep going</button></div>
+  </section>
+
+  <!-- 5. Final spin -->
+  <section id="s-spin" class="hidden fade">
+    <h2>The big spin!</h2>
+    <p class="lead" id="spinIntro"></p>
+    <div class="spin-stage"><div class="pointer"></div><div id="spinWheel"></div></div>
+    <div class="prize-won" id="prizeWon"></div>
+    <div class="center"><button class="btn" id="btnSpin">Spin!</button><button class="btn hidden" id="btnToResults">See my results</button></div>
+  </section>
+
+  <!-- 6. Personal results -->
+  <section id="s-results" class="hidden fade">
+    <h2>Your results</h2>
+    <div class="panel" id="resultsBody"></div>
+    <p class="center small" id="saveStatus">Saving…</p>
+  </section>
+</div>
+
+<script src="analysis.js"></script>
+<script>
+// ---------- prizes (edit names / icons here) ----------
+const PRIZES = {
+  trip:   { name: "Weekend trip away", icon: "✈️" },
+  dinner: { name: "Fancy dinner",      icon: "🍽️" },
+};
+const NOTHING = { name: "Nothing", icon: "✖️" };
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  participantId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+  nickname: "", topKey: "trip", midKey: "dinner", rankingChoice: null,
+  trials: SOS.buildTrials(), i: 0, shownAt: 0, locked: false,
+  startedAt: null, finishedAt: null, finalSpin: null,
+};
+const topP = () => PRIZES[state.topKey];
+const midP = () => PRIZES[state.midKey];
+
+function show(id) {
+  for (const s of document.querySelectorAll("section")) s.classList.add("hidden");
+  $(id).classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+// ---------- wheel drawing (20 slices, grouped by prize) ----------
+function slicesOf(w) {
+  return [...Array(w.top).fill("top"), ...Array(w.mid).fill("mid"), ...Array(w.none).fill("none")];
+}
+function wheelSVG(w, opts = {}) {
+  const cx = 100, cy = 100, r = 92;
+  const colors = { top: "var(--top)", mid: "var(--mid)", none: "var(--none)" };
+  const slices = slicesOf(w);
+  const n = 20, step = (2 * Math.PI) / n;
+  let paths = "";
+  const single = slices.every((s) => s === slices[0]);
+  if (single) {
+    paths = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${colors[slices[0]]}"/>`;
+  } else {
+    slices.forEach((s, j) => {
+      const a0 = -Math.PI / 2 + j * step, a1 = a0 + step;
+      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      paths += `<path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${colors[s]}" stroke="#fff" stroke-width="1.2"/>`;
+    });
+    // thicker boundaries between prize groups
+    let prev = slices[n - 1];
+    slices.forEach((s, j) => {
+      if (s !== prev) {
+        const a = -Math.PI / 2 + j * step;
+        paths += `<line x1="${cx}" y1="${cy}" x2="${(cx + r * Math.cos(a)).toFixed(2)}" y2="${(cy + r * Math.sin(a)).toFixed(2)}" stroke="#fff" stroke-width="3.5"/>`;
+      }
+      prev = s;
+    });
+  }
+  // icons on each prize group
+  let icons = "";
+  const groups = [["top", w.top], ["mid", w.mid], ["none", w.none]];
+  let start = 0;
+  for (const [g, cnt] of groups) {
+    if (cnt > 0) {
+      const mid = -Math.PI / 2 + (start + cnt / 2) * step;
+      const rr = cnt === 20 ? 0 : r * 0.6;
+      const size = cnt >= 3 ? 26 : 16;
+      const icon = g === "top" ? topP().icon : g === "mid" ? midP().icon : NOTHING.icon;
+      icons += `<text x="${(cx + rr * Math.cos(mid)).toFixed(1)}" y="${(cy + rr * Math.sin(mid)).toFixed(1)}" font-size="${single ? 48 : size}" text-anchor="middle" dominant-baseline="central">${icon}</text>`;
+    }
+    start += cnt;
+  }
+  const inner = `<g id="${opts.groupId || ""}">${paths}${icons}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1a1a2e" stroke-width="3"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="6" fill="#1a1a2e"/>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${describe(w)}">${inner}</svg>`;
+}
+function describe(w) {
+  const parts = [];
+  if (w.top) parts.push(`${w.top * 5}% ${topP().name}`);
+  if (w.mid) parts.push(`${w.mid * 5}% ${midP().name}`);
+  if (w.none) parts.push(`${w.none * 5}% nothing`);
+  return parts.join(", ");
+}
+function legendHTML(w) {
+  const row = (color, icon, name, cnt) => cnt ? `<div class="item"><span class="sw" style="background:${color}"></span>${icon} ${name} <span class="pct">${cnt === 20 ? "for sure" : cnt * 5 + "%"}</span></div>` : "";
+  return `<div class="legend">${row("var(--top)", topP().icon, topP().name, w.top)}${row("var(--mid)", midP().icon, midP().name, w.mid)}${row("var(--none)", NOTHING.icon, NOTHING.name, w.none)}</div>`;
+}
+
+// ---------- flow ----------
+$("btnStart").onclick = () => {
+  state.nickname = $("nick").value.trim().slice(0, 24);
+  state.startedAt = new Date().toISOString();
+  const row = $("rankRow");
+  const keys = Math.random() < 0.5 ? ["trip", "dinner"] : ["dinner", "trip"];
+  row.innerHTML = keys.map((k) => `<div class="prize-card" data-k="${k}"><div class="icon">${PRIZES[k].icon}</div><div class="name">${PRIZES[k].name}</div></div>`).join("");
+  row.querySelectorAll(".prize-card").forEach((el) => el.onclick = () => {
+    state.rankingChoice = el.dataset.k;
+    state.topKey = el.dataset.k;
+    state.midKey = el.dataset.k === "trip" ? "dinner" : "trip";
+    $("legendKey").innerHTML = legendHTML({ top: 1, mid: 1, none: 1 }).replace(/<span class="pct">.*?<\/span>/g, "");
+    show("s-instr");
+  });
+  show("s-rank");
+};
+$("btnBegin").onclick = () => { show("s-game"); renderTrial(); };
+$("btnContinue").onclick = () => { show("s-game"); renderTrial(); };
+
+function renderTrial() {
+  const t = state.trials[state.i];
+  $("roundLabel").textContent = `Round ${state.i + 1} / ${state.trials.length}`;
+  $("bar").style.width = `${(100 * state.i) / state.trials.length}%`;
+  for (const side of ["left", "right"]) {
+    const el = side === "left" ? $("cLeft") : $("cRight");
+    el.classList.remove("picked");
+    el.innerHTML = wheelSVG(t[side]) + legendHTML(t[side]);
+    el.onclick = () => choose(side);
+  }
+  $("duel").classList.remove("fade"); void $("duel").offsetWidth; $("duel").classList.add("fade");
+  state.shownAt = performance.now();
+  state.locked = false;
+}
+
+function choose(side) {
+  if (state.locked) return;
+  state.locked = true;
+  const t = state.trials[state.i];
+  t.rt = Math.round(performance.now() - state.shownAt);
+  t.chosenSide = side;
+  if (t.type === "main") t.choseRisky = side === t.riskySide;
+  else t.correct = side === t.correctSide;
+  (side === "left" ? $("cLeft") : $("cRight")).classList.add("picked");
+  setTimeout(() => {
+    state.i++;
+    if (state.i >= state.trials.length) return finishGame();
+    if (state.i === state.trials.length / 2) return show("s-half");
+    renderTrial();
+  }, 220);
+}
+
+document.addEventListener("keydown", (e) => {
+  if ($("s-game").classList.contains("hidden")) return;
+  if (e.key === "ArrowLeft") choose("left");
+  if (e.key === "ArrowRight") choose("right");
+});
+
+// ---------- final spin ----------
+function finishGame() {
+  state.finishedAt = new Date().toISOString();
+  const pick = state.trials[Math.floor(Math.random() * state.trials.length)];
+  const w = pick[pick.chosenSide];
+  const slices = slicesOf(w);
+  const idx = Math.floor(Math.random() * 20);
+  const outcome = slices[idx];
+  state.finalSpin = { trialNumber: pick.trialNumber, outcome };
+  $("spinIntro").textContent = `Round ${pick.trialNumber} was picked. You chose this wheel:`;
+  $("spinWheel").innerHTML = wheelSVG(w, { groupId: "spinGroup" });
+  show("s-spin");
+  submit();
+  $("btnSpin").onclick = () => {
+    $("btnSpin").disabled = true;
+    const landing = 360 - (idx + 0.5) * 18 + (Math.random() - 0.5) * 10;
+    $("spinGroup").style.transform = `rotate(${360 * 6 + landing}deg)`;
+    setTimeout(() => {
+      const prize = outcome === "top" ? topP() : outcome === "mid" ? midP() : NOTHING;
+      $("prizeWon").textContent = outcome === "none" ? "✖️ Nothing this time — so close!" : `🎉 You won: ${prize.icon} ${prize.name}!`;
+      $("btnSpin").classList.add("hidden");
+      $("btnToResults").classList.remove("hidden");
+    }, 4400);
+  };
+  $("btnToResults").onclick = showResults;
+}
+
+// ---------- submit ----------
+let saved = false;
+async function submit(attempt = 1) {
+  const payload = {
+    participantId: state.participantId, nickname: state.nickname,
+    topPrize: topP().name, middlePrize: midP().name, rankingChoice: PRIZES[state.rankingChoice].name,
+    startedAt: state.startedAt, finishedAt: state.finishedAt, finalSpin: state.finalSpin,
+    trials: state.trials.map(({ type, block, trialNumber, context, k, riskySide, checkId, theorem, correctSide, left, right, chosenSide, choseRisky, correct, rt }) =>
+      ({ type, block, trialNumber, context, k, riskySide, checkId, theorem, correctSide, left, right, chosenSide, choseRisky, correct, rt })),
+  };
+  try { localStorage.setItem("sos-backup", JSON.stringify(payload)); } catch (e) {}
+  try {
+    const r = await fetch("api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    if (!r.ok) throw new Error(r.status);
+    saved = true;
+    $("saveStatus").textContent = "✓ Your answers were saved anonymously.";
+  } catch (e) {
+    if (attempt < 4) return setTimeout(() => submit(attempt + 1), 1500 * attempt);
+    $("saveStatus").innerHTML = `⚠️ Couldn't save to the server. <a href="#" id="dl" style="color:var(--gold)">Download my answers</a> and send them to the presenter.`;
+    $("dl").onclick = (ev) => {
+      ev.preventDefault();
+      const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "spin-or-stay-answers.json"; a.click();
+    };
+  }
+}
+
+// ---------- personal results ----------
+function showResults() {
+  const a = SOS.analyseParticipant({ trials: state.trials });
+  const top = topP(), mid = midP();
+  const sw = a.byCtx.plain;
+  let headline;
+  if (sw.censored === "always-safe") headline = `You kept the ${mid.icon} ${mid.name.toLowerCase()} every time — even against a 90% chance of the ${top.name.toLowerCase()}. For you it's worth more than a 90% chance!`;
+  else if (sw.censored === "always-risky") headline = `You spun almost every time — even a 10% chance of the ${top.name.toLowerCase()} beat a sure ${mid.name.toLowerCase()}.`;
+  else headline = `For you, a ${mid.icon} ${mid.name.toLowerCase()} is worth about a <span style="color:var(--gold)">${Math.round(sw.switchPct)}% chance</span> of a ${top.icon} ${top.name.toLowerCase()}.`;
+
+  const pct = (x) => (isNaN(x) ? "–" : Math.round(100 * x) + "%");
+  $("resultsBody").innerHTML = `
+    <p class="lead" style="font-size:20px">${headline}</p>
+    <p class="small center">That number is your <b>utility</b> for the ${mid.name.toLowerCase()}, on a scale where nothing = 0 and the ${top.name.toLowerCase()} = 1.</p>
+    <h3 class="center" style="margin:22px 0 4px">Did your switch point stay put?</h3>
+    <p class="small center">Some rounds secretly mixed the <i>same</i> extra prize into both wheels. Linear utility says that shouldn't change your choice — so all four dots should line up.</p>
+    ${dotPlot(a)}
+    <div class="stat-row">
+      <div class="stat"><div class="v">${pct(a.oneNumberFit)}</div><div class="l">of your choices explained<br>by one single number</div></div>
+      <div class="stat"><div class="v">${pct(a.consistency)}</div><div class="l">same answer when a round<br>came back a second time</div></div>
+    </div>
+    <p class="small center">Repeats aren't always identical — that's normal. Your presenter will show what the whole class did.</p>`;
+  show("s-results");
+  if (saved) $("saveStatus").textContent = "✓ Your answers were saved anonymously.";
+}
+
+function dotPlot(a) {
+  const W = 520, rowH = 38, padL = 190, padR = 24, H = rowH * 4 + 40;
+  const x = (p) => padL + ((W - padL - padR) * p) / 100;
+  const colors = { plain: "#ffffff", nothing: "#ffc53d", middle: "#f47230", top: "#6aabf1" };
+  const names = { plain: "Plain rounds", nothing: "+ nothing mixed in", middle: `+ ${midP().name.toLowerCase()} mixed in`, top: `+ ${topP().name.toLowerCase()} mixed in` };
+  let g = "";
+  for (const t of [0, 25, 50, 75, 100]) g += `<line x1="${x(t)}" x2="${x(t)}" y1="10" y2="${H - 26}" stroke="rgba(255,255,255,.15)"/><text x="${x(t)}" y="${H - 8}" text-anchor="middle">${t}%</text>`;
+  g += `<line x1="${x(a.byCtx.plain.switchPct)}" x2="${x(a.byCtx.plain.switchPct)}" y1="10" y2="${H - 26}" stroke="#fff" stroke-dasharray="4 4" opacity=".6"/>`;
+  SOS.CONTEXTS.forEach((c, i) => {
+    const y = 26 + i * rowH;
+    g += `<text x="${padL - 12}" y="${y + 4}" text-anchor="end">${names[c]}</text>`;
+    g += `<circle cx="${x(a.byCtx[c].switchPct)}" cy="${y}" r="9" fill="${colors[c]}" stroke="#1d1747" stroke-width="2"/>`;
+  });
+  return `<svg class="dotplot" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Switch point in each type of round">${g}</svg>
+    <p class="small center" style="margin-top:0">Switch point = the chance of the ${topP().name.toLowerCase()} at which you started choosing to spin.</p>`;
+}
+</script>
+</body>
+</html>
