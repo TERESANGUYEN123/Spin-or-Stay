@@ -79,9 +79,9 @@ async function clearSubmissions() {
 function toCSV(subs) {
   const cols = [
     "participantId", "nickname", "topPrize", "middlePrize", "block", "trialNumber",
-    "type", "context", "k_topChancePlain", "checkId", "riskySide", "chosenSide",
+    "type", "context", "topChancePlainPct", "checkId", "riskySide", "chosenSide",
     "choseRisky", "correctCheck", "rtMs",
-    "left_top20", "left_mid20", "left_none20", "right_top20", "right_mid20", "right_none20",
+    "left_topPct", "left_midPct", "left_nonePct", "right_topPct", "right_midPct", "right_nonePct",
   ];
   const esc = (v) => {
     if (v === undefined || v === null) return "";

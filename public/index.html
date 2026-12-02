@@ -84,14 +84,6 @@
   .fade { animation: fade .25s ease; }
   @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  /* final spin */
-  .spin-stage { position: relative; width: min(340px, 80vw); margin: 10px auto; }
-  .spin-stage svg { width: 100%; height: auto; display: block; }
-  .pointer { position: absolute; left: 50%; top: -8px; transform: translateX(-50%); width: 0; height: 0;
-    border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid var(--gold); filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); z-index: 2; }
-  #spinGroup { transform-origin: 100px 100px; transition: transform 4.2s cubic-bezier(.12,.75,.12,1); }
-  .prize-won { font-size: 26px; font-weight: 800; text-align: center; margin-top: 10px; min-height: 40px; }
-
   /* personal results */
   .big-number { font-size: clamp(30px, 6vw, 46px); font-weight: 800; color: var(--gold); text-align: center; margin: 6px 0; }
   .stat-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 14px 0; }
@@ -164,24 +156,11 @@
     <div class="keys small">← left wheel &nbsp;·&nbsp; right wheel →</div>
   </section>
 
-  <!-- 4b. Halfway -->
-  <section id="s-half" class="hidden fade">
-    <h2>Halfway there! 🎉</h2>
-    <p class="lead">Nice work. Same game, one more round of wheels. Some may look familiar — just choose what you prefer right now.</p>
-    <div class="center"><button class="btn" id="btnContinue">Keep going</button></div>
-  </section>
-
-  <!-- 5. Final spin -->
-  <section id="s-spin" class="hidden fade">
-    <h2>The big spin!</h2>
-    <p class="lead" id="spinIntro"></p>
-    <div class="spin-stage"><div class="pointer"></div><div id="spinWheel"></div></div>
-    <div class="prize-won" id="prizeWon"></div>
-    <div class="center"><button class="btn" id="btnSpin">Spin!</button></div>
-    <div class="center hidden" id="doneMsg">
-      <h2 style="margin-top:18px">Thanks for playing — you're all done! 🎉</h2>
-      <p class="small" id="saveStatus">Saving…</p>
-    </div>
+  <!-- 5. Done -->
+  <section id="s-done" class="hidden fade">
+    <h1 style="margin-top:60px">Thanks for playing! 🎉</h1>
+    <p class="lead">You're all done.</p>
+    <p class="center small" id="saveStatus">Saving…</p>
   </section>
 
 </div>
@@ -200,7 +179,7 @@ const state = {
   participantId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
   nickname: "", topKey: "trip", midKey: "dinner", rankingChoice: null,
   trials: SOS.buildTrials(), i: 0, shownAt: 0, locked: false,
-  startedAt: null, finishedAt: null, finalSpin: null,
+  startedAt: null, finishedAt: null,
 };
 const topP = () => PRIZES[state.topKey];
 const midP = () => PRIZES[state.midKey];
@@ -212,18 +191,15 @@ function show(id) {
 }
 
 // ---------- wheel drawing (20 slices, grouped by prize) ----------
-function slicesOf(w) {
-  return [...Array(w.top).fill("top"), ...Array(w.mid).fill("mid"), ...Array(w.none).fill("none")];
-}
 function wheelSVG(w, opts = {}) {
   const cx = 100, cy = 100, r = 92;
   const colors = { top: "var(--top)", mid: "var(--mid)", none: "var(--none)" };
-  const slices = slicesOf(w);
-  const n = 20, step = (2 * Math.PI) / n;
+  const step = (2 * Math.PI) / 100; // wheels are in percent
   let paths = "";
-  const single = slices.every((s) => s === slices[0]);
+  const only = ["top", "mid", "none"].find((g) => w[g] === 100);
+  const single = !!only;
   if (single) {
-    paths = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${colors[slices[0]]}"/>`;
+    paths = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${colors[only]}"/>`;
   } else {
     // one solid section per prize (no thin slice lines), white borders between sections
     let start = 0;
@@ -232,7 +208,7 @@ function wheelSVG(w, opts = {}) {
       const a0 = -Math.PI / 2 + start * step, a1 = a0 + cnt * step;
       const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
       const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-      const large = cnt > 10 ? 1 : 0;
+      const large = cnt > 50 ? 1 : 0;
       paths += `<path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${large} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" fill="${colors[g]}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;
       start += cnt;
     }
@@ -244,26 +220,26 @@ function wheelSVG(w, opts = {}) {
   for (const [g, cnt] of groups) {
     if (cnt > 0) {
       const mid = -Math.PI / 2 + (start + cnt / 2) * step;
-      const rr = cnt === 20 ? 0 : r * 0.6;
-      const size = cnt >= 3 ? 26 : 16;
+      const rr = cnt === 100 ? 0 : r * 0.6;
+      const size = cnt >= 15 ? 26 : 16;
       const icon = g === "top" ? topP().icon : g === "mid" ? midP().icon : NOTHING.icon;
       icons += `<text x="${(cx + rr * Math.cos(mid)).toFixed(1)}" y="${(cy + rr * Math.sin(mid)).toFixed(1)}" font-size="${single ? 48 : size}" text-anchor="middle" dominant-baseline="central">${icon}</text>`;
     }
     start += cnt;
   }
-  const inner = `<g id="${opts.groupId || ""}">${paths}${icons}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1a1a2e" stroke-width="3"/>` +
+  const inner = `<g>${paths}${icons}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1a1a2e" stroke-width="3"/>` +
     `<circle cx="${cx}" cy="${cy}" r="6" fill="#1a1a2e"/>`;
   return `<svg viewBox="0 0 200 200" role="img" aria-label="${describe(w)}">${inner}</svg>`;
 }
 function describe(w) {
   const parts = [];
-  if (w.top) parts.push(`${w.top * 5}% ${topP().name}`);
-  if (w.mid) parts.push(`${w.mid * 5}% ${midP().name}`);
-  if (w.none) parts.push(`${w.none * 5}% nothing`);
+  if (w.top) parts.push(`${w.top}% ${topP().name}`);
+  if (w.mid) parts.push(`${w.mid}% ${midP().name}`);
+  if (w.none) parts.push(`${w.none}% nothing`);
   return parts.join(", ");
 }
 function legendHTML(w) {
-  const row = (color, icon, name, cnt) => cnt ? `<div class="item"><span class="sw" style="background:${color}"></span><span class="pct">${cnt * 5}%</span><span class="nm">${icon}<span class="nmtext"> ${name}</span></span>${cnt === 20 ? '<span class="sure">guaranteed</span>' : ""}</div>` : "";
+  const row = (color, icon, name, cnt) => cnt ? `<div class="item"><span class="sw" style="background:${color}"></span><span class="pct">${cnt}%</span><span class="nm">${icon}<span class="nmtext"> ${name}</span></span>${cnt === 100 ? '<span class="sure">guaranteed</span>' : ""}</div>` : "";
   return `<div class="legend">${row("var(--top)", topP().icon, topP().name, w.top)}${row("var(--mid)", midP().icon, midP().name, w.mid)}${row("var(--none)", NOTHING.icon, NOTHING.name, w.none)}</div>`;
 }
 
@@ -283,7 +259,6 @@ $("btnStart").onclick = () => {
   show("s-rank");
 };
 $("btnBegin").onclick = () => { show("s-game"); renderTrial(); };
-$("btnContinue").onclick = () => { show("s-game"); renderTrial(); };
 
 function renderTrial() {
   const t = state.trials[state.i];
@@ -312,7 +287,6 @@ function choose(side) {
   setTimeout(() => {
     state.i++;
     if (state.i >= state.trials.length) return finishGame();
-    if (state.i === state.trials.length / 2) return show("s-half");
     renderTrial();
   }, 220);
 }
@@ -323,30 +297,11 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") choose("right");
 });
 
-// ---------- final spin ----------
+// ---------- finish ----------
 function finishGame() {
   state.finishedAt = new Date().toISOString();
-  const pick = state.trials[Math.floor(Math.random() * state.trials.length)];
-  const w = pick[pick.chosenSide];
-  const slices = slicesOf(w);
-  const idx = Math.floor(Math.random() * 20);
-  const outcome = slices[idx];
-  state.finalSpin = { trialNumber: pick.trialNumber, outcome };
-  $("spinIntro").textContent = `Round ${pick.trialNumber} was picked. You chose this wheel:`;
-  $("spinWheel").innerHTML = wheelSVG(w, { groupId: "spinGroup" });
-  show("s-spin");
+  show("s-done");
   submit();
-  $("btnSpin").onclick = () => {
-    $("btnSpin").disabled = true;
-    const landing = 360 - (idx + 0.5) * 18 + (Math.random() - 0.5) * 10;
-    $("spinGroup").style.transform = `rotate(${360 * 6 + landing}deg)`;
-    setTimeout(() => {
-      const prize = outcome === "top" ? topP() : outcome === "mid" ? midP() : NOTHING;
-      $("prizeWon").textContent = outcome === "none" ? "✖️ Nothing this time — so close!" : `🎉 You won: ${prize.icon} ${prize.name}!`;
-      $("btnSpin").classList.add("hidden");
-      $("doneMsg").classList.remove("hidden");
-    }, 4400);
-  };
 }
 
 // ---------- submit ----------
@@ -355,7 +310,7 @@ async function submit(attempt = 1) {
   const payload = {
     participantId: state.participantId, nickname: state.nickname,
     topPrize: topP().name, middlePrize: midP().name, rankingChoice: PRIZES[state.rankingChoice].name,
-    startedAt: state.startedAt, finishedAt: state.finishedAt, finalSpin: state.finalSpin,
+    startedAt: state.startedAt, finishedAt: state.finishedAt,
     trials: state.trials.map(({ type, block, trialNumber, context, k, riskySide, checkId, theorem, correctSide, left, right, chosenSide, choseRisky, correct, rt }) =>
       ({ type, block, trialNumber, context, k, riskySide, checkId, theorem, correctSide, left, right, chosenSide, choseRisky, correct, rt })),
   };

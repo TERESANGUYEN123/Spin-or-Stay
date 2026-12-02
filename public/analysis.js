@@ -1,5 +1,5 @@
 // Spin or Stay — shared design + analysis code (used by the game and the results page)
-// All wheels are described in 20ths: {top, mid, none} with top+mid+none = 20.
+// All wheels are described in percent: {top, mid, none} with top+mid+none = 100.
 
 const SOS = (() => {
   const CONTEXTS = ["plain", "nothing", "middle", "top"];
@@ -9,27 +9,31 @@ const SOS = (() => {
     middle: "+ Middle prize mixed in",
     top: "+ Top prize mixed in",
   };
-  const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // k: top-prize chance in the plain risky wheel, in tenths
+  // k: top-prize chance (%) in the plain risky wheel. 95% is included so players who value the middle prize
+  // highly still have a switch point; 10% was dropped (almost nobody switches that low).
+  const LEVELS = [20, 30, 40, 50, 60, 70, 80, 90, 95];
+  // Cut points between levels; a switch point is reported as one of these.
+  const CUTS = [15, ...LEVELS.slice(0, -1).map((x, i) => (x + LEVELS[i + 1]) / 2), 97.5];
 
-  // The plain pair is: SAFE = middle prize for sure, RISKY = k/10 top prize, rest nothing.
+  // The plain pair is: SAFE = middle prize for sure, RISKY = k% top prize, rest nothing.
   // Every other context is a 50-50 mixture of the plain pair with the same extra prize
   // (Herstein-Milnor Axiom 3 setup): 1/2·SAFE + 1/2·c  vs  1/2·RISKY + 1/2·c.
   function pair(context, k) {
-    const safe = { top: 0, mid: 20, none: 0 };
-    const risky = { top: 2 * k, mid: 0, none: 20 - 2 * k };
+    const safe = { top: 0, mid: 100, none: 0 };
+    const risky = { top: k, mid: 0, none: 100 - k };
     if (context === "plain") return { safe, risky };
     const half = (w) => ({ top: w.top / 2, mid: w.mid / 2, none: w.none / 2 });
-    const extra = context === "nothing" ? { none: 10 } : context === "middle" ? { mid: 10 } : { top: 10 };
+    const extra = context === "nothing" ? { none: 50 } : context === "middle" ? { mid: 50 } : { top: 50 };
     const add = (w) => ({ top: w.top + (extra.top || 0), mid: w.mid + (extra.mid || 0), none: w.none + (extra.none || 0) });
     return { safe: add(half(safe)), risky: add(half(risky)) };
   }
 
   // Attention / theory checks. "a" is the option the theory says to pick.
   const CHECKS = [
-    { id: "more-top-chance", theorem: "Theorem 4", a: { top: 12, mid: 0, none: 8 }, b: { top: 8, mid: 0, none: 12 } },
-    { id: "mix-beats-middle", theorem: "Theorem 3", a: { top: 10, mid: 10, none: 0 }, b: { top: 0, mid: 20, none: 0 } },
-    { id: "middle-beats-mix", theorem: "Theorem 3", a: { top: 0, mid: 20, none: 0 }, b: { top: 0, mid: 10, none: 10 } },
-    { id: "top-beats-mix", theorem: "Theorem 3", a: { top: 20, mid: 0, none: 0 }, b: { top: 14, mid: 6, none: 0 } },
+    { id: "more-top-chance", theorem: "Theorem 4", a: { top: 60, mid: 0, none: 40 }, b: { top: 40, mid: 0, none: 60 } },
+    { id: "mix-beats-middle", theorem: "Theorem 3", a: { top: 50, mid: 50, none: 0 }, b: { top: 0, mid: 100, none: 0 } },
+    { id: "middle-beats-mix", theorem: "Theorem 3", a: { top: 0, mid: 100, none: 0 }, b: { top: 0, mid: 50, none: 50 } },
+    { id: "top-beats-mix", theorem: "Theorem 3", a: { top: 100, mid: 0, none: 0 }, b: { top: 70, mid: 30, none: 0 } },
   ];
 
   function shuffle(a, rnd = Math.random) {
@@ -40,7 +44,7 @@ const SOS = (() => {
     return a;
   }
 
-  // Build the 76-round sequence: block 1 = 36 main + 2 checks, block 2 = same 36 with sides swapped + 2 checks.
+  // Build the 76-round sequence (one continuous run): block 1 = 36 main + 2 checks, block 2 = same 36 with sides swapped + 2 checks.
   function buildTrials(rnd = Math.random) {
     const main = [];
     for (const c of CONTEXTS) for (const k of LEVELS) main.push({ context: c, k, riskySide1: rnd() < 0.5 ? "left" : "right" });
@@ -63,22 +67,21 @@ const SOS = (() => {
   }
 
   // ---------- analysis ----------
-  // Fit a switch point to (k, choseRisky) data: predicted "risky" iff k > t, for t = 0..9.
-  // Returns the switch point in % (midpoint between levels), errors, and whether it is censored.
+  // Fit a switch point to (k, choseRisky) data: predicted "risky" iff k > cut, for each cut point.
+  // Returns the switch point in % (average of the best cuts), errors, and whether it is censored.
   function fitSwitch(points) {
-    let best = Infinity, bestTs = [];
-    for (let t = 0; t <= 9; t++) {
+    let best = Infinity, bestCuts = [];
+    for (const c of CUTS) {
       let err = 0;
-      for (const p of points) if ((p.k > t) !== p.choseRisky) err++;
-      if (err < best) { best = err; bestTs = [t]; } else if (err === best) bestTs.push(t);
+      for (const p of points) if ((p.k > c) !== p.choseRisky) err++;
+      if (err < best) { best = err; bestCuts = [c]; } else if (err === best) bestCuts.push(c);
     }
-    const t = bestTs.reduce((a, b) => a + b, 0) / bestTs.length;
     return {
-      switchPct: (t + 0.5) * 10,
+      switchPct: bestCuts.reduce((a, b) => a + b, 0) / bestCuts.length,
       errors: best,
       n: points.length,
       accuracy: points.length ? 1 - best / points.length : NaN,
-      censored: bestTs.every((x) => x === 0) ? "always-risky" : bestTs.every((x) => x === 9) ? "always-safe" : null,
+      censored: bestCuts.every((x) => x === CUTS[0]) ? "always-risky" : bestCuts.every((x) => x === CUTS[CUTS.length - 1]) ? "always-safe" : null,
     };
   }
 
@@ -91,7 +94,7 @@ const SOS = (() => {
     const perCtxErrors = CONTEXTS.reduce((a, c) => a + byCtx[c].errors, 0);
 
     // Out-of-sample: predict the three mixed contexts using only the plain switch point.
-    const tPlain = byCtx.plain.switchPct / 10 - 0.5;
+    const tPlain = byCtx.plain.switchPct;
     const others = main.filter((t) => t.context !== "plain");
     const oosHits = others.filter((t) => (t.k > tPlain) === t.choseRisky).length;
 
@@ -105,7 +108,7 @@ const SOS = (() => {
     }
 
     // Response time vs distance from own switch point (plain-context switch).
-    const rtByDist = main.map((t) => ({ dist: Math.abs(t.k * 10 - byCtx[t.context].switchPct), rt: t.rt }));
+    const rtByDist = main.map((t) => ({ dist: Math.abs(t.k - byCtx[t.context].switchPct), rt: t.rt }));
 
     return {
       id: s.participantId,
@@ -159,11 +162,11 @@ const SOS = (() => {
     const rnd = () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
     const subs = [];
     for (let i = 0; i < n; i++) {
-      const v = 0.2 + 0.6 * rnd(); // utility of middle prize
+      const v = 0.25 + 0.65 * rnd(); // utility of middle prize
       const certainty = rnd() < 0.55 ? 0.08 + 0.1 * rnd() : 0; // some people get a certainty bonus
       const noise = 0.03 + 0.05 * rnd();
       const trials = buildTrials(rnd).map((t) => {
-        const val = (w) => (w.top + v * w.mid) / 20 + (w.mid === 20 || w.top === 20 ? certainty : 0);
+        const val = (w) => (w.top + v * w.mid) / 100 + (w.mid === 100 || w.top === 100 ? certainty : 0);
         const dl = val(t.left) - val(t.right);
         const pLeft = 1 / (1 + Math.exp(-dl / noise));
         const chosenSide = rnd() < pLeft ? "left" : "right";
@@ -177,7 +180,7 @@ const SOS = (() => {
     return subs;
   }
 
-  return { CONTEXTS, CONTEXT_LABEL, LEVELS, pair, CHECKS, buildTrials, fitSwitch, analyseParticipant, choiceCurves, signTest, mean, sd, median, simulate };
+  return { CONTEXTS, CONTEXT_LABEL, LEVELS, CUTS, pair, CHECKS, buildTrials, fitSwitch, analyseParticipant, choiceCurves, signTest, mean, sd, median, simulate };
 })();
 
 if (typeof module !== "undefined") module.exports = SOS;

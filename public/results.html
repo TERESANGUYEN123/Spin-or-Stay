@@ -231,7 +231,7 @@ function render() {
   // tiles
   const swapped = subs.filter((s) => s.topPrize !== topName).length;
   $("tiles").innerHTML = [
-    [subs.length, "players" + (swapped ? ` (${swapped} preferred the ${midName.toLowerCase()} — prizes swapped for them)` : "")],
+    [subs.length, (subs.length === 1 ? "player" : "players") + (swapped ? ` (${swapped} preferred the ${midName.toLowerCase()} — prizes swapped for them)` : "")],
     [isNaN(SOS.median(usable.map((a) => a.utilityMiddle))) ? "–" : Math.round(100 * SOS.median(usable.map((a) => a.utilityMiddle))) + "%", `median value of the ${midName.toLowerCase()}, as a chance of the ${topName.toLowerCase()}`],
     [fmtPct(SOS.mean(all.map((a) => a.oneNumberFit))), "of choices explained by one number per player"],
     [fmtPct(SOS.mean(all.map((a) => a.consistency))), "self-agreement on repeated rounds"],
@@ -275,7 +275,7 @@ function report(subs, all, usable, topName, midName) {
     const s = st[c];
     if (!s.n) return "";
     const dir = s.m < 0 ? "lower" : "higher";
-    const base = `When ${ctxName[c]} was mixed 50–50 into both wheels, the average switch point moved by ${s.m > 0 ? "+" : ""}${s.m.toFixed(1)} percentage points (95% interval ${s.lo.toFixed(1)} to ${s.hi.toFixed(1)}). ${s.down} players switched at a lower chance, ${s.up} at a higher chance and ${s.same} did not move (sign test, ${pv(s.p)}).`;
+    const base = `When ${ctxName[c]} was mixed 50–50 into both wheels, the average switch point moved by ${s.m > 0 ? "+" : ""}${s.m.toFixed(1)} percentage points ${isFinite(s.lo) ? `(95% interval ${s.lo.toFixed(1)} to ${s.hi.toFixed(1)})` : "(too few players for an interval)"}. ${s.down} player${s.down === 1 ? "" : "s"} switched at a lower chance, ${s.up} at a higher chance and ${s.same} did not move (sign test, ${pv(s.p)}).`;
     if (s.p < 0.05) {
       let why = "";
       if (c === "nothing" && s.m < 0) why = ` This is the pattern known as the <b>certainty effect</b> (or common-ratio effect): once the sure ${mid} became a 50% chance of the ${mid}, players became more willing to gamble.`;
@@ -298,17 +298,17 @@ ${DEMO ? `<p><b>[DEMO — these numbers come from simulated players, not real pa
 <p>This experiment tests the main result of Herstein and Milnor (1953): if preferences over mixtures (lotteries) satisfy three axioms — a complete and transitive ordering (Axiom 1), continuity in probabilities (Axiom 2), and the 50–50 mixture axiom (Axiom 3: if a ~ a′, then ½a + ½b ~ ½a′ + ½b) — then they can be represented by a linear ("measurable") utility function. We focus on Axiom 3 and on the prediction that a single utility number explains all of a person's choices.</p>
 
 <h3>2. Design</h3>
-<p>${subs.length} players chose between pairs of prize wheels over 76 rounds. The prizes were a ${top} (top), a ${mid} (middle) and nothing; each player first stated which of the two prizes they preferred${subs.some((s) => s.topPrize !== topName) ? " (for players who preferred the " + mid + ", the roles were swapped)" : ""}. In the <b>plain</b> rounds, players chose between the ${mid} for sure and a wheel giving the ${top} with probability 10%, 20%, …, 90% (otherwise nothing). Each plain round also appeared in three <b>mixed</b> versions, in which both wheels were combined 50–50 with the same extra prize (nothing, the ${mid}, or the ${top}). Each of the 36 rounds was shown twice with sides swapped, plus four rounds with a clearly better option as sanity checks. Players were not told which rounds were related.</p>
+<p>${subs.length} player${subs.length === 1 ? "" : "s"} chose between pairs of prize wheels over 76 rounds. The prizes were a ${top} (top), a ${mid} (middle) and nothing; each player first stated which of the two prizes they preferred${subs.some((s) => s.topPrize !== topName) ? " (for players who preferred the " + mid + ", the roles were swapped)" : ""}. In the <b>plain</b> rounds, players chose between the ${mid} for sure and a wheel giving the ${top} with probability 20%, 30%, …, 90% or 95% (otherwise nothing). Each plain round also appeared in three <b>mixed</b> versions, in which both wheels were combined 50–50 with the same extra prize (nothing, the ${mid}, or the ${top}). Each of the 36 rounds was shown twice with sides swapped, plus four rounds with a clearly better option as sanity checks. Players were not told which rounds were related.</p>
 
 <h3>3. What linear utility predicts</h3>
 <p>Set u(nothing) = 0 and u(${top}) = 1. By Theorem 1 of the paper (and its uniqueness in Theorem 6), each player has a probability μ at which they are indifferent between the sure ${mid} and a μ chance of the ${top}; following the paper's construction, u(${mid}) = μ. Because each mixed round is ½·(plain option) + ½·(the same extra prize), linear utility predicts that <b>the switch point is the same in all four types of round</b>. At the switch point the player is indifferent, so Axiom 3 directly predicts that this indifference point does not move.</p>
 
 <h3>4. Results</h3>
-<p><b>Utility of the ${mid}.</b> ${us.length ? `Among the ${us.length} players with a measurable switch point, the median utility of the ${mid} was ${Math.round(SOS.median(us))}% — the ${mid} was worth about a ${Math.round(SOS.median(us))}% chance of the ${top}. Values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}% (middle half between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%), showing that utility is personal rather than a fixed price.` : "No player had a measurable switch point."}${censoredSafe || censoredRisky ? ` ${censoredSafe ? censoredSafe + " player(s) always kept the sure " + mid : ""}${censoredSafe && censoredRisky ? " and " : ""}${censoredRisky ? censoredRisky + " player(s) almost always spun" : ""}, so their switch point lies outside the 10–90% range tested.` : ""}</p>
+<p><b>Utility of the ${mid}.</b> ${us.length ? `Among the ${us.length} player${us.length === 1 ? "" : "s"} with a measurable switch point, the median utility of the ${mid} was ${Math.round(SOS.median(us))}% — the ${mid} was worth about a ${Math.round(SOS.median(us))}% chance of the ${top}. Values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}% (middle half between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%), showing that utility is personal rather than a fixed price.` : "No player had a measurable switch point."}${censoredSafe || censoredRisky ? ` ${censoredSafe ? censoredSafe + " player(s) always kept the sure " + mid : ""}${censoredSafe && censoredRisky ? " and " : ""}${censoredRisky ? censoredRisky + " player(s) almost always spun" : ""}, so their switch point lies outside the 20–95% range tested.` : ""}</p>
 <p><b>Main test (Axiom 3).</b> ${sentence("nothing")}</p>
 <p>${sentence("middle")}</p>
 <p>${sentence("top")}</p>
-<p><b>How well one number fits.</b> On average, a single switch point per player explained ${pct(f1)} of their 72 main choices, and the switch point from the plain rounds alone predicted ${pct(fP)} of the mixed rounds it had never seen. Allowing a separate switch point for each type of round raised this to ${pct(f4)}. Players gave the same answer to an identical repeated round ${pct(fC)} of the time; since no model can predict a person better than they agree with themselves, this is the practical ceiling. ${f4 - f1 > 0.04 ? "The gain from separate switch points suggests that the extra prize genuinely changed some choices." : "The small gain from separate switch points suggests that one number per player describes choices reasonably well."}</p>
+<p><b>How well one number fits.</b> On average, a single switch point per player explained ${pct(f1)} of their 72 main choices, and the switch point from the plain rounds alone predicted ${pct(fP)} of the mixed rounds it had never seen. Allowing a separate switch point for each type of round raised this to ${pct(f4)}. Players gave the same answer to an identical repeated round ${pct(fC)} of the time; since no model can predict a person better than they agree with themselves, this is the practical ceiling. ${f1 >= fC - 0.05 ? "One number per player explains choices almost as well as players agree with themselves, so a single linear utility describes most choices well (the extra gain from separate switch points is partly just fitting noise)." : "One number per player falls clearly short of how consistently players chose, which suggests the extra prize genuinely changed some choices."}</p>
 <p><b>Response times.</b> ${isNaN(rtNear) || isNaN(rtFar) ? "Not enough data." : `Choices close to a player's own switch point took a median of ${(rtNear / 1000).toFixed(1)}s, compared with ${(rtFar / 1000).toFixed(1)}s for choices far from it. ${rtNear > rtFar ? "Players hesitated most where the model says they are closest to indifferent, which suggests the measured utility captures something real." : "Response times did not peak near the switch point."}`}</p>
 <p><b>Sanity checks.</b> Players chose the clearly better wheel in ${pct(checkRate)} of the check rounds (Theorem 4: a higher chance of the better prize is better; Theorem 3: a mixture lies strictly between its components).</p>
 
@@ -319,7 +319,7 @@ ${DEMO ? `<p><b>[DEMO — these numbers come from simulated players, not real pa
 <ul>
 <li>Prizes were hypothetical, so choices may be noisier than with real stakes.</li>
 <li>The sample is small; results should be read as descriptive, not as firm statistical conclusions.</li>
-<li>Switch points are measured on a 10% grid, so shifts of about ±5 points are within measurement precision.</li>
+<li>Switch points are measured on a 10-point grid (5 points near the top), so shifts of about ±5 points are within measurement precision.</li>
 <li>Choices were presented as single combined wheels, so we test the axiom on reduced lotteries; people may treat a coin flip followed by a wheel differently.</li>
 <li>The experiment does not test incomplete preferences, multi-utility representations or other topics from earlier weeks.</li>
 <li>Departures from the model show that a linear utility does not describe these choices; they do not by themselves show that players are irrational.</li>
@@ -342,11 +342,11 @@ function axisY(x0, x1, yScale, ticks, fmt) {
 // 1. choice curves
 function chart1(curves) {
   const W = 1000, H = 420, L = 56, R = 150, T = 16, B = 46;
-  const xs = (k) => L + ((W - L - R) * (k - 1)) / 8;
+  const xs = (k) => L + ((W - L - R) * (k - 20)) / 75;
   const ys = (p) => T + ((H - T - B) * (100 - p)) / 100;
   let s = axisY(L, W - R, ys, [0, 25, 50, 75, 100], (t) => t + "%");
   s += `<line x1="${L}" x2="${W - R}" y1="${ys(50)}" y2="${ys(50)}" stroke="var(--axis)" stroke-dasharray="5 5"/><text x="${W - R + 6}" y="${ys(50) - 6}" font-size="11" fill="var(--text-secondary)">torn (50%)</text>`;
-  SOS.LEVELS.forEach((k) => (s += `<text x="${xs(k)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${k * 10}%</text>`));
+  SOS.LEVELS.forEach((k) => (s += `<text x="${xs(k)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${k}%</text>`));
   s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" font-size="13" fill="var(--text-secondary)">chance of the top prize in the plain risky wheel</text>`;
   s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--axis)"/>`;
   const order = ["nothing", "middle", "top", "plain"]; // reference line drawn last, on top
@@ -366,10 +366,10 @@ function chart1(curves) {
   // hover columns
   SOS.LEVELS.forEach((k) => {
     const rows = ["plain", "nothing", "middle", "top"].map((c) => {
-      const p = curves[c][k - 1];
+      const p = curves[c][SOS.LEVELS.indexOf(k)];
       return `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COLORS[c]};margin-right:6px"></span>${esc(NAMES[c])}: <b>${p.pct == null ? "–" : Math.round(p.pct) + "%"}</b> <span style="opacity:.7">(n=${p.n})</span>`;
     }).join("<br>");
-    s += `<rect class="col" data-k="${k}" x="${xs(k) - (W - L - R) / 16}" y="${T}" width="${(W - L - R) / 8}" height="${H - T - B}" fill="transparent" data-tip="${esc(`<b>Top-prize chance ${k * 10}% (plain)</b><br>chose the risky wheel:<br>${rows}`)}"/>`;
+    s += `<rect class="col" data-k="${k}" x="${xs(k) - 18}" y="${T}" width="36" height="${H - T - B}" fill="transparent" data-tip="${esc(`<b>Top-prize chance ${k}% (plain)</b><br>chose the risky wheel:<br>${rows}`)}"/>`;
   });
   s += `<line id="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text-secondary)" stroke-width="1" style="display:none;pointer-events:none"/>`;
   $("chart1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
@@ -392,7 +392,7 @@ function chart2(usable) {
     return { c, m, lo: m - 1.96 * se, hi: m + 1.96 * se, n: v.length, down, up, same, p: SOS.signTest(down, up) };
   });
   const W = 1000, rowH = 56, L = 190, R = 40, T = 16, H = T + rowH * 3 + 40;
-  const lim = Math.max(20, ...stats.flatMap((s) => [Math.abs(s.lo), Math.abs(s.hi)]).filter((x) => isFinite(x)));
+  const lim = Math.max(20, ...stats.flatMap((s) => [Math.abs(s.lo), Math.abs(s.hi), Math.abs(s.m)]).filter((x) => isFinite(x)));
   const span = Math.ceil(lim / 10) * 10;
   const xs = (v) => L + ((W - L - R) * (v + span)) / (2 * span);
   let s = "";
@@ -403,15 +403,15 @@ function chart2(usable) {
     const y = T + 24 + i * rowH;
     s += `<text x="${L - 14}" y="${y + 4}" text-anchor="end" font-size="14" fill="var(--text-primary)">${esc(NAMES[st.c])}</text>`;
     if (isFinite(st.lo)) s += `<line x1="${xs(st.lo)}" x2="${xs(st.hi)}" y1="${y}" y2="${y}" stroke="${COLORS[st.c]}" stroke-width="2"/><line x1="${xs(st.lo)}" x2="${xs(st.lo)}" y1="${y - 6}" y2="${y + 6}" stroke="${COLORS[st.c]}" stroke-width="2"/><line x1="${xs(st.hi)}" x2="${xs(st.hi)}" y1="${y - 6}" y2="${y + 6}" stroke="${COLORS[st.c]}" stroke-width="2"/>`;
-    if (isFinite(st.m)) s += `<circle cx="${xs(st.m)}" cy="${y}" r="8" fill="${COLORS[st.c]}" stroke="var(--surface-1)" stroke-width="2" data-tip="${esc(`<b>${NAMES[st.c]}</b><br>average shift: ${st.m.toFixed(1)} points<br>95% interval: ${st.lo.toFixed(1)} to ${st.hi.toFixed(1)}<br>moved down ${st.down} · up ${st.up} · no change ${st.same}<br>sign test p = ${st.p.toFixed(3)}`)}"/>`;
+    if (isFinite(st.m)) s += `<circle cx="${xs(st.m)}" cy="${y}" r="8" fill="${COLORS[st.c]}" stroke="var(--surface-1)" stroke-width="2" data-tip="${esc(`<b>${NAMES[st.c]}</b><br>average shift: ${st.m.toFixed(1)} points<br>95% interval: ${isFinite(st.lo) ? st.lo.toFixed(1) + " to " + st.hi.toFixed(1) : "–"}<br>moved down ${st.down} · up ${st.up} · no change ${st.same}<br>sign test p = ${st.p.toFixed(3)}`)}"/>`;
     s += `<rect x="${L}" y="${y - rowH / 2}" width="${W - L - R}" height="${rowH}" fill="transparent" data-tip="${esc(`<b>${NAMES[st.c]}</b><br>average shift: ${isFinite(st.m) ? st.m.toFixed(1) : "–"} points (n=${st.n})`)}" style="pointer-events:${isFinite(st.m) ? "none" : "all"}"/>`;
   });
   $("chart2").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
   bindTips($("chart2"));
   $("signtests").innerHTML = stats.map((st) =>
-    `<b>${esc(NAMES[st.c])}:</b> ${st.down} players moved down, ${st.up} moved up, ${st.same} stayed put` +
+    `<b>${esc(NAMES[st.c])}:</b> ${st.down} player${st.down === 1 ? "" : "s"} moved down, ${st.up} moved up, ${st.same} stayed put` +
     (st.down + st.up ? ` — sign test p = ${st.p < 0.001 ? "&lt; 0.001" : st.p.toFixed(3)}${st.p < 0.05 ? " (unlikely to be chance)" : " (could be chance)"}` : "")
-  ).join("<br>") + `<br><span class="muted" style="font-size:13px">Based on ${usable.length} players with a measurable plain switch point. A shift of ±5 points is within one step of the 10% grid.</span>`;
+  ).join("<br>") + `<br><span class="muted" style="font-size:13px">Based on ${usable.length} player${usable.length === 1 ? "" : "s"} with a measurable plain switch point. A shift of ±5 points is within one step of the grid.</span>`;
 }
 
 // 3. histogram of middle-prize utility
@@ -514,10 +514,10 @@ let sortKey = "name", sortDir = 1;
 function table(all) {
   const cols = [
     ["name", "Player", (a) => a.nickname || a.id.slice(0, 6)],
-    ["u", "u(middle)", (a) => a.byCtx.plain.censored ? (a.byCtx.plain.censored === "always-safe" ? ">90%" : "<10%") : Math.round(a.byCtx.plain.switchPct) + "%", (a) => a.byCtx.plain.switchPct],
-    ["n", "Switch: + nothing", (a) => Math.round(a.byCtx.nothing.switchPct) + "%", (a) => a.byCtx.nothing.switchPct],
-    ["m", "Switch: + middle", (a) => Math.round(a.byCtx.middle.switchPct) + "%", (a) => a.byCtx.middle.switchPct],
-    ["t", "Switch: + top", (a) => Math.round(a.byCtx.top.switchPct) + "%", (a) => a.byCtx.top.switchPct],
+    ["u", "u(middle)", (a) => a.byCtx.plain.censored ? (a.byCtx.plain.censored === "always-safe" ? ">95%" : "<20%") : Math.round(a.byCtx.plain.switchPct) + "%", (a) => a.byCtx.plain.switchPct],
+    ["n", "Switch: + nothing", (a) => a.byCtx.nothing.censored ? (a.byCtx.nothing.censored === "always-safe" ? ">95%" : "<20%") : Math.round(a.byCtx.nothing.switchPct) + "%", (a) => a.byCtx.nothing.switchPct],
+    ["m", "Switch: + middle", (a) => a.byCtx.middle.censored ? (a.byCtx.middle.censored === "always-safe" ? ">95%" : "<20%") : Math.round(a.byCtx.middle.switchPct) + "%", (a) => a.byCtx.middle.switchPct],
+    ["t", "Switch: + top", (a) => a.byCtx.top.censored ? (a.byCtx.top.censored === "always-safe" ? ">95%" : "<20%") : Math.round(a.byCtx.top.switchPct) + "%", (a) => a.byCtx.top.switchPct],
     ["fit", "One-number fit", (a) => fmtPct(a.oneNumberFit), (a) => a.oneNumberFit],
     ["cons", "Self-agreement", (a) => fmtPct(a.consistency), (a) => a.consistency],
     ["chk", "Checks", (a) => `${a.checksPassed}/${a.checksTotal}`, (a) => a.checksPassed],
