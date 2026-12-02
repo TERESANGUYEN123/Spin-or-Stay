@@ -51,8 +51,9 @@
   th { color: var(--text-secondary); font-weight: 600; cursor: pointer; }
   .tablewrap { overflow-x: auto; }
   .part { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 34px 0 -4px 4px; }
-  .finding { border-left: 4px solid #6a4ce2; background: #f4f1fe; padding: 10px 14px; border-radius: 8px; margin-top: 12px; font-size: 15px; line-height: 1.55; }
+  .finding { border-left: 4px solid #6a4ce2; background: #f4f1fe; padding: 8px 14px; border-radius: 8px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
   .finding:empty { display: none; }
+  .caption { font-size: 14px; color: var(--text-secondary); margin: 8px 0 0; }
   .finding .lbl { display: block; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6a4ce2; margin-bottom: 3px; }
   .explain { font-size: 15px; line-height: 1.6; }
   .explain li { margin-bottom: 6px; }
@@ -101,118 +102,81 @@
     <div id="swapNote" class="banner" style="display:none;background:#eef4fd;border-color:#9cc3f0"></div>
     <div id="tiles" class="tiles"></div>
 
-    <div class="part">Part 1 · The theory</div>
+    <div class="part">Part 1 · The rule being tested</div>
     <div class="card">
-      <h2>Linear utility in one minute</h2>
-      <div class="two">
-        <div class="explain">
-          <p>Herstein &amp; Milnor (1953) show that if someone's preferences over <b>mixtures</b> of prizes (like our prize wheels) follow three rules, then each prize has a <b>utility number</b> and a wheel is worth the probability-weighted average of its prizes. That is a <b>linear utility</b>.</p>
-          <ol>
-            <li><b>Axiom 1 · Ranking:</b> any two wheels can be ranked, with no contradictions.</li>
-            <li><b>Axiom 2 · Continuity:</b> as the chance of the top prize rises, there is a point where you are exactly torn: no sudden jumps.</li>
-            <li><b>Axiom 3 · Mixing:</b> if you are torn between two options, mixing the <b>same</b> prize 50–50 into both leaves you torn.</li>
-          </ol>
-          <p>Axiom 3 is the key rule, and it is what this experiment tests.</p>
-        </div>
-        <div id="introPic"></div>
-      </div>
+      <h2>Axiom 3 (Herstein &amp; Milnor): mixing the same prize into both options shouldn't change your choice</h2>
+      <div id="introPic" style="text-align:center"></div>
     </div>
 
-    <div class="part">Part 2 · How the experiment tests it</div>
+    <div class="part">Part 2 · The experiment</div>
     <div class="card">
-      <h2>One question, four versions</h2>
-      <p class="explain">Every round is a choice between a <b>safe wheel</b> and a <b>risky wheel</b>. In the <b>plain</b> version it is a sure <span class="midname">middle prize</span> against a chance of the <span class="topname">top prize</span> (20%, 30%, … 90%, 95%), otherwise nothing. Each plain question also appears in three <b>mixed</b> versions, where the same prize is mixed 50–50 into <b>both</b> wheels. That makes 9 chances × 4 versions, each asked twice, plus 4 check rounds = <b>76 rounds</b>. Players were not told which rounds were linked.</p>
+      <h2>Each question in four versions</h2>
       <div id="designPic"></div>
-      <div class="theory"><b>What we measure:</b> each player's <b>switch point</b>, the chance of the <span class="topname">top prize</span> at which they stop taking the safe wheel and start to spin. In the plain rounds this switch point <b>is</b> the player's utility for the <span class="midname">middle prize</span> (Herstein &amp; Milnor's own construction). <b>Prediction:</b> because the same prize is added to both wheels, linear utility says the switch point should be <b>the same in all four versions</b>.</div>
+      <p class="caption"><b>Switch point</b> = chance of the <span class="topname">top prize</span> at which a player starts to spin. <b>Linear utility predicts: the same switch point in all four versions.</b></p>
     </div>
 
     <div class="part">Part 3 · Results</div>
 
     <div class="card">
-      <h2>1 · How much is the <span class="midname">middle prize</span> worth to the class?</h2>
-      <p class="sub">Number of players at each switch point in the plain rounds</p>
+      <h2>1 · How much is the <span class="midname">middle prize</span> worth?</h2>
+      <p class="sub">Players' switch points in the plain rounds = utility of the <span class="midname">middle prize</span> (nothing = 0, <span class="topname">top prize</span> = 1)</p>
       <div id="chartUtil"></div>
       <div class="finding" id="find1"></div>
-      <div class="theory"><b>Link to the theory:</b> if the middle prize is exactly as good as a μ chance of the top prize, its utility is μ (nothing = 0, top prize = 1). This is how Herstein &amp; Milnor build the utility function (Theorems 1 and 6), and Theorem 7 says fixing 0 and 1 pins it down, so these are meaningful numbers.</div>
     </div>
 
     <div class="card">
-      <h2>2 · Main test: does adding the same prize to both wheels move the switch point?</h2>
-      <p class="sub">Average switch point for each version, with 95% interval. Mini wheels show the 60% example of each version.</p>
+      <h2>2 · Main test: does the switch point move?</h2>
+      <p class="sub">Average switch point per version (95% interval). Linear utility: every dot on the dashed line.</p>
       <div id="chartMain"></div>
       <div class="finding" id="find2"></div>
-      <div class="theory"><b>Link to the theory:</b> Axiom 3 says that if you are torn, mixing the same prize into both options leaves you torn, so <b>every dot should sit on the dashed line</b>. A dot to the <b>left</b> means players started spinning at a lower chance (more willing to gamble); to the <b>right</b> means more cautious.</div>
     </div>
 
     <div class="card">
-      <h2>3 · When answers changed, which way did they go?</h2>
-      <p class="sub">Every plain question compared with its mixed twin (same chance of the <span class="topname">top prize</span>, same player)</p>
+      <h2>3 · When answers changed, which way?</h2>
+      <p class="sub">Each plain question vs its mixed twin. Noise changes go both ways equally; a one-way push breaks Axiom 3.</p>
       <div class="tablewrap" id="flipTable"></div>
-      <div class="finding" id="find3"></div>
-      <div class="theory"><b>Link to the theory:</b> if the added prize changed nothing, answers would only differ through random inconsistency, which goes <b>both ways equally</b> (first row: the same plain question asked twice). Changes that go mostly <b>one way</b> mean the added prize pushes choices systematically, which breaks Axiom 3. This uses every single choice, not just averages.</div>
     </div>
 
     <div class="card">
-      <h2>4 · Where along the range does it change?</h2>
-      <p class="sub">Share of choices for the risky wheel. Each panel compares one mixed version (purple) with the plain rounds (grey, dashed).</p>
+      <h2>4 · Where along the range?</h2>
+      <p class="sub">% choosing the risky wheel: mixed version (purple) vs plain (grey). Linear utility: lines overlap.</p>
       <div id="chartDetail"></div>
       <div class="finding" id="find4"></div>
-      <div class="theory"><b>Link to the theory:</b> as the chance of the top prize rises, more people spin; where a line crosses 50% the class is torn. Linear utility predicts the purple and grey lines <b>overlap</b> in every panel.</div>
     </div>
 
     <div class="card">
       <h2>5 · How many players follow linear utility?</h2>
-      <p class="sub">Players grouped by how their switch point moved across the three mixed versions</p>
+      <p class="sub">"Fits" = no switch point moved more than 10 points (one grid step)</p>
       <div id="chartTypes"></div>
-      <div class="finding" id="find5"></div>
-      <div class="theory"><b>Groups:</b> <b>Fits linear utility</b> = no switch point moved more than 10 points (one full step of the grid). <b>Certainty-effect pattern</b> = every move went the way a preference for sure things predicts (earlier when nothing or the top prize is mixed in; later when the middle prize is). <b>Other</b> = moves in mixed directions. Averages can hide this variety.</div>
     </div>
 
     <div class="grid2">
       <div class="card">
         <h2>6 · Does one number explain each player?</h2>
-        <p class="sub">Average % of each player's 72 main choices</p>
+        <p class="sub">Average % of each player's 72 choices</p>
         <div id="chartFit"></div>
-        <div class="finding" id="find6"></div>
-        <div class="theory"><b>Link to the theory:</b> linear utility says <b>one number</b> per person predicts every choice (Theorem 8). People don't always repeat their own answers, and then no model can match both, so the grey bar is the most <i>any</i> model could explain.</div>
       </div>
       <div class="card">
         <h2>7 · Sanity checks</h2>
         <p class="sub">Rounds with one clearly better wheel</p>
         <div id="chartChecks"></div>
-        <div class="finding" id="find7"></div>
-        <div class="theory"><b>Link to the theory:</b> <b>Theorem 4</b>: a higher chance of the better prize is better. <b>Theorem 3</b>: a mix of two prizes sits strictly between them. High scores show players understood the wheels, so breaks of Axiom 3 aren't just confusion.</div>
       </div>
     </div>
 
     <div class="part">Part 4 · Conclusion</div>
     <div class="card">
-      <h2>Scorecard: what the experiment found</h2>
-      <p class="sub">Each part of Herstein &amp; Milnor's result, how the experiment handled it, and what the data say</p>
+      <h2>Scorecard</h2>
       <div class="finding" id="conclusion"></div>
       <div class="tablewrap" id="scorecard"></div>
     </div>
 
-    <div class="card">
-      <h2>Limitations: what this can and can't show</h2>
-      <ul class="explain">
-        <li><b>Finite data can only reject axioms, never prove them.</b> Passing a test means "no evidence against", not "proven".</li>
-        <li><b>Continuity and completeness are not tested.</b> Continuity is illustrated by switch points; completeness is assumed because every round forces a choice (so indifference and "can't compare" can't be told apart).</li>
-        <li><b>Switch points are measured on a grid</b> (10-point steps, 5 near the top), so very small shifts are within measurement precision.</li>
-        <li><b>Prizes were hypothetical</b> and the class is a small sample, so results are descriptive.</li>
-        <li><b>Wheels were shown already combined</b>, so we test the axiom on reduced lotteries; people may treat a coin flip followed by a wheel differently.</li>
-        <li><b>Breaking an axiom doesn't make anyone irrational.</b> It shows that a single linear utility doesn't describe those choices. The certainty effect (Allais, 1953; Kahneman &amp; Tversky, 1979) is one well-known explanation, and later in the course rank-dependent utility is designed to capture it.</li>
-      </ul>
-    </div>
-
-    <div class="card" id="reportCard">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px">
-        <h2>Written report (generated from the data)</h2>
+    <details class="card" id="reportCard">
+      <summary style="cursor:pointer;font-size:18px;font-weight:700">Written report for your doc (click to open)</summary>
+      <div style="display:flex;justify-content:flex-end;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:10px">
         <div class="controls noprint"><button id="btnCopy">Copy report text</button><button id="btnPrint" class="primary">Print / save as PDF</button></div>
       </div>
-      <p class="sub noprint">Paste into your doc and edit freely. The numbers update automatically when you press Refresh.</p>
       <div id="report" class="report"></div>
-    </div>
+    </details>
   </div>
 </div>
 <div class="tip" id="tip"></div>
@@ -300,7 +264,7 @@ function render() {
 
   if (!subs.length) {
     for (const id of ["chartUtil", "chartMain", "chartDetail", "chartFit", "chartChecks", "report", "scorecard", "flipTable", "chartTypes"]) $(id).innerHTML = `<p class="muted">No responses yet.</p>`;
-    for (const id of ["find1", "find2", "find3", "find4", "find5", "find6", "find7", "conclusion"]) $(id).innerHTML = "";
+    for (const id of ["find1", "find2", "find4", "conclusion"]) $(id).innerHTML = "";
     introPics();
     return;
   }
@@ -511,7 +475,7 @@ function chartMain(usable) {
     }
   });
   $("chartMain").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Shift = how far each player's own switch point moved compared with their plain rounds, averaged. "Earlier" = started spinning at a lower chance. Based on ${usable.length} player${usable.length === 1 ? "" : "s"} with a measurable plain switch point; shifts of about ±5 points are within one step of the grid.</p>`;
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Shift = average move of each player's own switch point vs their plain rounds · ${usable.length} player${usable.length === 1 ? "" : "s"}</p>`;
   bindTips($("chartMain"));
 }
 
@@ -607,18 +571,18 @@ function scorecard(subs, all, usable) {
   const rows = [
     ["Mixture set", "Every wheel is a mixture of prizes; each mixed round is ½·(plain wheel) + ½·(extra prize)", "—", verdict("info", "Built into the design")],
     ["Axiom 1: complete, transitive ranking", "Every round forced a choice", "—", verdict("neutral", "Assumed, not tested")],
-    ["Axiom 2: continuity", "Looked for each player's switch point as the chance of the top prize rose", `${usable.length} of ${all.length} players switched within 20–95%`, verdict("info", "Illustrated (finite data can't test it)")],
-    ["Theorems 1, 6, 7 and the paper's construction of utility", "Switch point in plain rounds = utility of the middle prize (nothing = 0, top = 1)", us.length ? `median ${Math.round(SOS.median(us))}%, range ${Math.round(Math.min(...us))}–${Math.round(Math.max(...us))}%` : "—", verdict("info", "Measured for each player")],
+    ["Axiom 2: continuity (switch point exists)", "Looked for each player's switch point as the chance of the top prize rose", `${usable.length} of ${all.length} players switched within 20–95%`, verdict("info", "Illustrated (finite data can't test it)")],
+    ["Theorems 1, 6, 7: switch point = utility", "Switch point in plain rounds = utility of the middle prize (nothing = 0, top = 1)", us.length ? `median ${Math.round(SOS.median(us))}%, range ${Math.round(Math.min(...us))}–${Math.round(Math.max(...us))}%` : "—", verdict("info", "Measured for each player")],
   ];
   for (const c of ["nothing", "middle", "top"]) {
     const st = shiftStats(usable, c);
     const res = st.n ? `switch point moved ${st.m > 0 ? "+" : ""}${st.m.toFixed(1)} pts (${st.down} earlier, ${st.up} later; p ${st.p < 0.001 ? "< 0.001" : "= " + st.p.toFixed(2)})` : "—";
     const v = !enough ? verdict("neutral", "Not enough players yet") : st.p < 0.05 ? verdict("bad", "Violated") : verdict("good", "No clear violation");
-    rows.push([`Axiom 3 with ${ctxLabel[c]} mixed into both`, `Same 50–50 mix added to both wheels; does the switch point move?`, res, v]);
+    rows.push([`Axiom 3: + ${ctxLabel[c].replace("the ", "")} in both`, `Same 50–50 mix added to both wheels; does the switch point move?`, res, v]);
   }
-  rows.push(["Theorems 3 & 4", "4 rounds with one clearly better wheel", `${fmtPct(checks)} chose the better wheel`, checks >= 0.9 ? verdict("good", "Supported") : verdict("bad", "Often missed")]);
+  rows.push(["Theorems 3 & 4 (sanity checks)", "4 rounds with one clearly better wheel", `${fmtPct(checks)} chose the better wheel`, checks >= 0.9 ? verdict("good", "Supported") : verdict("bad", "Often missed")]);
   rows.push(["Theorem 8: one linear utility per person", "Best single switch point used to explain all 72 choices", `${fmtPct(f1)} explained (most possible ${fmtPct(fMax)})`, !all.length ? "—" : f1 >= fMax - 0.05 ? verdict("good", "Close to the maximum") : verdict("bad", "Falls short")]);
-  $("scorecard").innerHTML = `<table class="score"><thead><tr><th>Part of the theory</th><th>What the experiment did</th><th>Result</th><th>Verdict</th></tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td>${i === 3 ? x : esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("scorecard").innerHTML = `<table class="score"><thead><tr><th>Part of the theory</th><th>Result</th><th>Verdict</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[2])}</td><td>${r[3]}</td></tr>`).join("")}</tbody></table>`;
 }
 
 // 6. flip table
@@ -705,69 +669,30 @@ function introPics() {
 
 function findings(subs, all, usable) {
   const n = usable.length, few = n < 5;
-  const L = (x) => `<span class="lbl">What the results say</span>${few ? `<i>Only ${n} player${n === 1 ? "" : "s"} so far — treat this as an illustration, not a conclusion.</i><br>` : ""}${x}`;
+  const L = (x) => (few ? `<i>Only ${n} player${n === 1 ? "" : "s"} so far — illustration only.</i> ` : "") + x;
   const M = NAMES.midShort, Tp = NAMES.topShort;
-  const pv = (p) => (p < 0.001 ? "p < 0.001" : "p = " + p.toFixed(3));
-  const ctxName = { nothing: "nothing", middle: "the " + M, top: "the " + Tp };
+  const ctx = { nothing: "nothing", middle: M, top: Tp };
 
-  // 1
   const us = usable.map((a) => 100 * a.utilityMiddle).sort((a, b) => a - b);
   const q = (f) => us[Math.min(us.length - 1, Math.max(0, Math.round(f * (us.length - 1))))];
-  const cens = all.length - n;
-  $("find1").innerHTML = L(us.length ? `The typical player valued the ${M} like a <b>${Math.round(SOS.median(us))}% chance</b> of the ${Tp}. Half the class was between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%, and values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}%. The same prize is worth very different amounts to different people: utility is personal.${cens ? ` ${cens} player(s) never switched within the 20–95% range.` : ""}` : "No player had a measurable switch point yet.");
+  $("find1").innerHTML = us.length ? L(`Median <b>${Math.round(SOS.median(us))}%</b> · middle half ${Math.round(q(0.25))}–${Math.round(q(0.75))}% · range ${Math.round(us[0])}–${Math.round(us[us.length - 1])}%`) : "";
 
-  // 2
   const st = {}; for (const c of ["nothing", "middle", "top"]) st[c] = shiftStats(usable, c);
   const broke = ["nothing", "middle", "top"].filter((c) => !few && st[c].p < 0.05);
   const held = ["nothing", "middle", "top"].filter((c) => !broke.includes(c));
-  const line = (c) => { const x = st[c]; return `<li><b>+ ${ctxName[c].replace("the ", "")}:</b> moved <b>${x.m > 0 ? "+" : ""}${x.m.toFixed(1)} points</b> (${x.down} players earlier, ${x.up} later, ${x.same} unchanged) — ${!few && x.p < 0.05 ? `<b>unlikely to be chance (${pv(x.p)}), so Axiom 3 breaks here</b>` : `could be chance (${pv(x.p)}), so no clear violation`}</li>`; };
-  let why = "";
-  if (broke.includes("nothing") && st.nothing.m < 0) why += ` When the sure ${M} became only a 50% chance of the ${M}, players gambled earlier.`;
-  if (broke.includes("top") && st.top.m < 0) why += ` When the safe wheel was no longer a sure thing (half ${Tp}), players gambled earlier.`;
-  if (broke.includes("middle") && st.middle.m > 0) why += ` When the safe wheel stayed a sure ${M}, players held on to it for longer.`;
-  if (why) why += ` This matches the <b>certainty effect</b>: a guaranteed prize gets extra weight that linear utility doesn't allow.`;
-  const summary2 = few ? "" : !broke.length ? `<b>Overall, the switch point stayed put in all three versions, consistent with Axiom 3.</b>` : broke.length === 3 ? `<b>Overall, the switch point moved in all three versions, so Axiom 3 does not describe the class's choices.</b>` : `<b>Overall, Axiom 3 held when ${held.map((c) => ctxName[c]).join(" or ")} was added, but broke when ${broke.map((c) => ctxName[c]).join(" or ")} was added.</b>`;
-  $("find2").innerHTML = L(`In the plain rounds the class switched at about <b>${Math.round(SOS.mean(usable.map((a) => a.byCtx.plain.switchPct)))}%</b>. Linear utility predicts no movement in the mixed versions. Compared with each player's own plain switch point:<ul style="margin:6px 0">${["nothing", "middle", "top"].map(line).join("")}</ul>${summary2}${why}`);
+  $("find2").innerHTML = L(few ? "" : broke.length ? `Axiom 3 <b>broken</b> for: + ${broke.map((c) => ctx[c]).join(", + ")}${held.length ? ` · <b>held</b> for: + ${held.map((c) => ctx[c]).join(", + ")}` : ""}` : `Axiom 3 <b>held</b> in all three versions`);
 
-  // 3
-  if (FLIPS.length) {
-    const base = FLIPS[0], bc = base.toRisky + base.toSafe;
-    const rows = FLIPS.slice(1).map((f, i) => {
-      const c = ["nothing", "middle", "top"][i], ch = f.toRisky + f.toSafe, p = SOS.signTest(f.toRisky, f.toSafe);
-      const dir = f.toRisky > f.toSafe ? "toward the gamble" : "toward the safe wheel";
-      return `<li><b>+ ${ctxName[c].replace("the ", "")}:</b> ${f.n ? Math.round((100 * ch) / f.n) : 0}% of answers changed — ${f.toRisky} toward the gamble, ${f.toSafe} toward the safe wheel. ${ch < 8 ? "Too few changes to judge." : p < 0.05 ? `<b>Mostly ${dir}: a systematic push (${pv(p)}).</b>` : `Both ways, like noise (${pv(p)}).`}</li>`;
-    });
-    $("find3").innerHTML = L(`Even with nothing added, players changed <b>${base.n ? Math.round((100 * bc) / base.n) : 0}%</b> of answers when the identical plain question came back. That is normal inconsistency. Against that baseline:<ul style="margin:6px 0">${rows.join("")}</ul>A one-directional push is stronger evidence than the size of the change, because noise can't explain it.`);
-  }
-
-  // 4
   const curves = SOS.choiceCurves(subs);
   const gaps = ["nothing", "middle", "top"].map((c) => {
     let sum = 0, cnt = 0, best = null;
     curves[c].forEach((pt, i) => { const pl = curves.plain[i]; if (pt.pct == null || pl.pct == null) return; const d = pt.pct - pl.pct; sum += Math.abs(d); cnt++; if (!best || Math.abs(d) > Math.abs(best.d)) best = { k: pt.k, d, mix: pt.pct, pl: pl.pct }; });
     return { c, avg: cnt ? sum / cnt : 0, best };
   }).sort((a, b) => b.avg - a.avg);
-  if (gaps[0].best) {
-    const g = gaps[0], lo = gaps[gaps.length - 1];
-    $("find4").innerHTML = L(`The lines are furthest apart for <b>+ ${ctxName[g.c].replace("the ", "")}</b>: at a ${g.best.k}% chance, ${Math.round(g.best.mix)}% chose the risky wheel compared with ${Math.round(g.best.pl)}% in the plain rounds. They are closest for <b>+ ${ctxName[lo.c].replace("the ", "")}</b> (average gap ${Math.round(lo.avg)} points). Gaps that appear across several neighbouring points matter more than single bumps.`);
-  }
+  $("find4").innerHTML = gaps[0].best ? L(`Biggest gap: <b>+ ${ctx[gaps[0].c]}</b> at ${gaps[0].best.k}% (${Math.round(gaps[0].best.mix)}% vs ${Math.round(gaps[0].best.pl)}% spin) · closest: + ${ctx[gaps[2].c]}`) : "";
 
-  // 5
-  if (TYPES && TYPES.n) {
-    const pc = (x) => Math.round((100 * x) / TYPES.n) + "%";
-    $("find5").innerHTML = L(`<b>${TYPES.fits} of ${TYPES.n} players (${pc(TYPES.fits)})</b> behaved exactly as linear utility predicts. <b>${TYPES.certainty} (${pc(TYPES.certainty)})</b> showed the certainty-effect pattern, and <b>${TYPES.other} (${pc(TYPES.other)})</b> moved in mixed directions. Linear utility describes some people well and others poorly, which a class average alone would hide.`);
-  }
-
-  // 6
   const f1 = SOS.mean(all.map((a) => a.oneNumberFit)), fMax = SOS.mean(all.map((a) => (1 + a.consistency) / 2));
-  $("find6").innerHTML = L(`One number per player explained <b>${fmtPct(f1)}</b> of choices, against a maximum possible of <b>${fmtPct(fMax)}</b>. ${f1 >= fMax - 0.05 ? "That is close to the maximum: as a rough description, a single linear utility works well, even where Axiom 3 breaks for particular versions." : "That falls clearly short of the maximum, so a single linear utility misses a real part of how people chose."}`);
-
-  // 7
   const ck = SOS.mean(all.map((a) => a.checksPassed / (a.checksTotal || 1)));
-  $("find7").innerHTML = L(`Players chose the clearly better wheel in <b>${fmtPct(ck)}</b> of check rounds. ${ck >= 0.9 ? "They understood the wheels, so breaks of Axiom 3 reflect real preferences, not confusion." : "Some players struggled, so treat the other results with more caution."}`);
-
-  // conclusion
-  $("conclusion").innerHTML = L(few ? `Not enough players yet for a conclusion.` : `${!broke.length ? "The class's choices were <b>consistent with linear utility</b>: adding the same prize to both wheels did not clearly move the switch point." : `The class's choices <b>broke Axiom 3</b> when ${broke.map((c) => ctxName[c]).join(" or ")} was mixed into both wheels${held.length ? `, but not when ${held.map((c) => ctxName[c]).join(" or ")} was` : ""}.`} Players understood the task (${fmtPct(ck)} of checks passed), and one number explains ${fmtPct(f1)} of choices (maximum ${fmtPct(fMax)}). ${broke.length ? "Linear utility is a good first approximation, but the way people react to guaranteed prizes is something it cannot capture." : "Finite data can't prove the axioms, but we found no evidence against them."}`);
+  $("conclusion").innerHTML = few ? L("Not enough players yet for a conclusion.") : `${broke.length ? `<b>Axiom 3 broken</b> when ${broke.map((c) => ctx[c]).join(" or ")} was mixed in${held.length ? `, held for ${held.map((c) => ctx[c]).join(" or ")}` : ""}` : "<b>No clear violation of Axiom 3</b>"} · one number explains ${fmtPct(f1)} of choices (max ${fmtPct(fMax)}) · ${fmtPct(ck)} of checks passed`;
 }
 
 if (DEMO || KEY) load();
