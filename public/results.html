@@ -82,7 +82,6 @@
     <header>
       <h1>Spin or Stay <small>— does adding the same prize change your choice?</small></h1>
       <div class="controls">
-        <label><input type="checkbox" id="excl"> exclude players who failed 2+ checks</label>
         <button id="btnRefresh">Refresh</button>
         <a class="linkbtn" id="csvLink" href="#">Download CSV</a>
         <button id="btnReset" title="Delete all saved responses">Reset data</button>
@@ -92,50 +91,38 @@
     <div id="tiles" class="tiles"></div>
 
     <div class="card">
-      <h2>1 · The main test: do the four lines overlap?</h2>
-      <p class="sub">% of choices for the risky wheel, by the top-prize chance in the plain version of the round</p>
-      <div class="legend" id="legend1"></div>
-      <div id="chart1"></div>
-      <div class="theory">Each mixed round is ½·(plain safe wheel) + ½·X versus ½·(plain risky wheel) + ½·X, with the <b>same</b> extra prize X on both sides.
-        <b>Linear utility (Herstein–Milnor)</b> predicts every coloured line lies on top of the black one. Where a line crosses 50% is where the class is "torn" — <b>Axiom 3</b> says that torn point should not move.</div>
+      <h2>1 · How much is the <span class="midname">middle prize</span> worth to each player?</h2>
+      <p class="sub">Each player's switch point in the plain rounds: the chance of the <span class="topname">top prize</span> at which they stopped taking the sure <span class="midname">middle prize</span> and started to spin</p>
+      <div id="chartUtil"></div>
+      <div class="theory">This switch point <b>is the player's utility</b> for the <span class="midname">middle prize</span>, on a scale where nothing = 0 and the <span class="topname">top prize</span> = 1. It is Herstein &amp; Milnor's own construction: if the middle prize is exactly as good as a μ chance of the top prize, its utility is μ (Theorems 1 and 6; Theorem 7 says fixing the 0 and 1 pins it down). The spread shows utility is <b>personal</b>, not a price.</div>
     </div>
 
     <div class="card">
-      <h2>2 · How far did each player's switch point move?</h2>
-      <p class="sub">Average shift from the plain switch point (percentage points), with 95% interval · players with a measurable plain switch point only</p>
-      <div id="chart2"></div>
-      <div id="signtests" class="big-claim"></div>
-      <div class="theory">Negative = players started spinning at a <b>lower</b> top-prize chance once the extra prize was mixed in. A shift in the <b>+ nothing</b> rounds is the classic <b>certainty effect</b> (common-ratio effect): when the "sure thing" stops being sure, people gamble more.
-        Compare the shift with the repeat noise in section 4 before calling it real.</div>
+      <h2>2 · Main test: does adding the same prize to both wheels move the switch point?</h2>
+      <p class="sub">Average switch point for each type of round, with 95% interval. The mini wheels show the version where the plain risky wheel has a 60% chance of the <span class="topname">top prize</span>.</p>
+      <div id="chartMain"></div>
+      <div class="theory"><b>Axiom 3 (Herstein–Milnor):</b> if you are torn between two options, mixing the <b>same</b> prize 50–50 into both should leave you torn. So <b>linear utility predicts every dot sits on the dashed line</b>. A dot further <b>left</b> means players started spinning at a lower chance (more willing to gamble); further <b>right</b> means more cautious.</div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Detail: share of choices for the risky wheel</h2>
+      <p class="sub">Each panel compares one mixed version (purple) with the plain rounds (grey, dashed)</p>
+      <div id="chartDetail"></div>
+      <div class="theory">Read each panel left to right: as the chance of the <span class="topname">top prize</span> rises, more players spin. Where a line crosses 50% is where players are <b>torn</b>. If linear utility holds, the purple and grey lines overlap in every panel.</div>
     </div>
 
     <div class="grid2">
       <div class="card">
-        <h2>3 · Everyone's utility for the middle prize</h2>
-        <p class="sub">Plain-round switch point = u(middle prize), with nothing = 0 and top prize = 1</p>
-        <div id="chart3"></div>
-        <div class="theory">This is the paper's construction: if the middle prize ~ μ·top + (1−μ)·nothing, then u(middle) = μ (and Theorem 7 says fixing 0 and 1 pins it down). The spread shows utility is <b>personal</b>, not a price.</div>
+        <h2>4 · Does one number explain each player?</h2>
+        <p class="sub">Average % of each player's 72 main choices</p>
+        <div id="chartFit"></div>
+        <div class="theory">Linear utility says <b>one number</b> (the player's utility for the <span class="midname">middle prize</span>) predicts all their choices. Players don't always give the same answer when a round repeats, and when they don't, no model can match both answers. So the grey bar is the most <i>any</i> model could explain. The closer the purple bar is to the grey one, the better linear utility fits.</div>
       </div>
       <div class="card">
-        <h2>4 · How well does one number explain each player?</h2>
-        <p class="sub">Average % of each player's 72 main choices explained</p>
-        <div id="chart4"></div>
-        <div class="theory"><b>Self-agreement</b> is the ceiling: no model can explain a player better than they agree with themselves. If "one number" is close to the ceiling, linear utility fits well; if "separate number per round type" is clearly higher, the extra prize really changed choices.</div>
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>5 · Hard choices are slow choices</h2>
-        <p class="sub">Median response time (seconds) by distance from the player's own switch point</p>
-        <div id="chart5"></div>
-        <div class="theory">If response times peak near each player's own switch point, their utility number is picking up something real — people hesitate where they're closest to indifferent.</div>
-      </div>
-      <div class="card">
-        <h2>6 · Sanity checks</h2>
+        <h2>5 · Sanity checks</h2>
         <p class="sub">Rounds with one clearly better wheel (Theorems 3 &amp; 4 of the paper)</p>
-        <div id="chart6"></div>
-        <div class="theory"><b>Theorem 4</b>: more chance of the better prize is better. <b>Theorem 3</b>: a mix of two prizes sits strictly between them. Low scores here suggest misclicks or not paying attention.</div>
+        <div id="chartChecks"></div>
+        <div class="theory"><b>Theorem 4</b>: a higher chance of the better prize is better. <b>Theorem 3</b>: a mix of two prizes sits strictly between them. High scores show players understood the wheels — so any break of Axiom 3 isn't just confusion.</div>
       </div>
     </div>
 
@@ -198,7 +185,6 @@ async function load() {
 $("btnLoad").onclick = () => { KEY = $("keyInput").value; load(); };
 $("keyInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnLoad").click(); });
 $("btnRefresh").onclick = load;
-$("excl").onchange = render;
 $("btnReset").onclick = async () => {
   if (DEMO) return;
   if (prompt('This deletes ALL saved responses. Type DELETE to confirm.') !== "DELETE") return;
@@ -217,15 +203,10 @@ function render() {
 
   let subs = RAW;
   let all = subs.map(SOS.analyseParticipant);
-  if ($("excl").checked) {
-    const keep = new Set(all.filter((a) => a.checksTotal - a.checksPassed < 2).map((a) => a.id));
-    subs = subs.filter((s) => keep.has(s.participantId));
-    all = all.filter((a) => keep.has(a.id));
-  }
   // prize names (most common assignment)
   const topName = mode(subs.map((s) => s.topPrize)) || "top prize";
   const midName = mode(subs.map((s) => s.middlePrize)) || "middle prize";
-  NAMES = { plain: "Plain", nothing: "+ nothing", middle: "+ " + midName.toLowerCase(), top: "+ " + topName.toLowerCase() };
+  NAMES = { plain: "Plain", nothing: "+ nothing", middle: "+ " + midName.toLowerCase(), top: "+ " + topName.toLowerCase(), topShort: shortName(topName), midShort: shortName(midName) };
   const usable = all.filter((a) => a.usable);
 
   // tiles
@@ -239,16 +220,16 @@ function render() {
   ].map(([v, l]) => `<div class="tile"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join("");
 
   if (!subs.length) {
-    for (const id of ["chart1", "chart2", "chart3", "chart4", "chart5", "chart6", "table"]) $(id).innerHTML = `<p class="muted">No responses yet.</p>`;
-    $("signtests").innerHTML = ""; $("legend1").innerHTML = "";
+    for (const id of ["chartUtil", "chartMain", "chartDetail", "chartFit", "chartChecks", "table", "report"]) $(id).innerHTML = `<p class="muted">No responses yet.</p>`;
     return;
   }
-  chart1(SOS.choiceCurves(subs));
-  chart2(usable);
-  chart3(usable, all.length - usable.length, midName, topName);
-  chart4(all);
-  chart5(all);
-  chart6(all);
+  document.querySelectorAll(".midname").forEach((e) => (e.textContent = midName.toLowerCase()));
+  document.querySelectorAll(".topname").forEach((e) => (e.textContent = topName.toLowerCase()));
+  chartUtil(usable, all.length - usable.length);
+  chartMain(usable);
+  chartDetail(SOS.choiceCurves(subs));
+  chartFit(all);
+  chartChecks(all);
   table(all);
   report(subs, all, usable, topName, midName);
 }
@@ -287,8 +268,6 @@ function report(subs, all, usable, topName, midName) {
 
   const f1 = SOS.mean(all.map((a) => a.oneNumberFit)), fP = SOS.mean(all.map((a) => a.plainPredictsOthers));
   const f4 = SOS.mean(all.map((a) => a.perContextFit)), fC = SOS.mean(all.map((a) => a.consistency));
-  const rtNear = SOS.median(all.flatMap((a) => a.rtByDist.filter((r) => r.dist < 10).map((r) => r.rt)));
-  const rtFar = SOS.median(all.flatMap((a) => a.rtByDist.filter((r) => r.dist >= 30).map((r) => r.rt)));
   const checkRate = SOS.mean(all.map((a) => a.checksPassed / (a.checksTotal || 1)));
   const anySig = ["nothing", "middle", "top"].some((c) => st[c].p < 0.05);
 
@@ -304,13 +283,12 @@ ${DEMO ? `<p><b>[DEMO — these numbers come from simulated players, not real pa
 <p>Set u(nothing) = 0 and u(${top}) = 1. By Theorem 1 of the paper (and its uniqueness in Theorem 6), each player has a probability μ at which they are indifferent between the sure ${mid} and a μ chance of the ${top}; following the paper's construction, u(${mid}) = μ. Because each mixed round is ½·(plain option) + ½·(the same extra prize), linear utility predicts that <b>the switch point is the same in all four types of round</b>. At the switch point the player is indifferent, so Axiom 3 directly predicts that this indifference point does not move.</p>
 
 <h3>4. Results</h3>
-<p><b>Utility of the ${mid}.</b> ${us.length ? `Among the ${us.length} player${us.length === 1 ? "" : "s"} with a measurable switch point, the median utility of the ${mid} was ${Math.round(SOS.median(us))}% — the ${mid} was worth about a ${Math.round(SOS.median(us))}% chance of the ${top}. Values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}% (middle half between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%), showing that utility is personal rather than a fixed price.` : "No player had a measurable switch point."}${censoredSafe || censoredRisky ? ` ${censoredSafe ? censoredSafe + " player(s) always kept the sure " + mid : ""}${censoredSafe && censoredRisky ? " and " : ""}${censoredRisky ? censoredRisky + " player(s) almost always spun" : ""}, so their switch point lies outside the 20–95% range tested.` : ""}</p>
-<p><b>Main test (Axiom 3).</b> ${sentence("nothing")}</p>
+<p><b>Utility of the ${mid} (chart 1).</b> ${us.length ? `Among the ${us.length} player${us.length === 1 ? "" : "s"} with a measurable switch point, the median utility of the ${mid} was ${Math.round(SOS.median(us))}% — the ${mid} was worth about a ${Math.round(SOS.median(us))}% chance of the ${top}. Values ranged from ${Math.round(us[0])}% to ${Math.round(us[us.length - 1])}% (middle half between ${Math.round(q(0.25))}% and ${Math.round(q(0.75))}%), showing that utility is personal rather than a fixed price.` : "No player had a measurable switch point."}${censoredSafe || censoredRisky ? ` ${censoredSafe ? censoredSafe + " player(s) always kept the sure " + mid : ""}${censoredSafe && censoredRisky ? " and " : ""}${censoredRisky ? censoredRisky + " player(s) almost always spun" : ""}, so their switch point lies outside the 20–95% range tested.` : ""}</p>
+<p><b>Main test: Axiom 3 (chart 2).</b> ${sentence("nothing")}</p>
 <p>${sentence("middle")}</p>
 <p>${sentence("top")}</p>
-<p><b>How well one number fits.</b> On average, a single switch point per player explained ${pct(f1)} of their 72 main choices, and the switch point from the plain rounds alone predicted ${pct(fP)} of the mixed rounds it had never seen. Allowing a separate switch point for each type of round raised this to ${pct(f4)}. Players gave the same answer to an identical repeated round ${pct(fC)} of the time; since no model can predict a person better than they agree with themselves, this is the practical ceiling. ${f1 >= fC - 0.05 ? "One number per player explains choices almost as well as players agree with themselves, so a single linear utility describes most choices well (the extra gain from separate switch points is partly just fitting noise)." : "One number per player falls clearly short of how consistently players chose, which suggests the extra prize genuinely changed some choices."}</p>
-<p><b>Response times.</b> ${isNaN(rtNear) || isNaN(rtFar) ? "Not enough data." : `Choices close to a player's own switch point took a median of ${(rtNear / 1000).toFixed(1)}s, compared with ${(rtFar / 1000).toFixed(1)}s for choices far from it. ${rtNear > rtFar ? "Players hesitated most where the model says they are closest to indifferent, which suggests the measured utility captures something real." : "Response times did not peak near the switch point."}`}</p>
-<p><b>Sanity checks.</b> Players chose the clearly better wheel in ${pct(checkRate)} of the check rounds (Theorem 4: a higher chance of the better prize is better; Theorem 3: a mixture lies strictly between its components).</p>
+<p><b>How well one number fits (chart 4).</b> On average, a single switch point per player explained ${pct(f1)} of their 72 main choices. Players gave the same answer to an identical repeated round ${pct(fC)} of the time. When the two answers differ, any model can match at most one of them, so the most any model could explain is ${pct((1 + fC) / 2)}. ${f1 >= (1 + fC) / 2 - 0.05 ? "One number per player comes close to this maximum, so a single linear utility describes most choices well." : "One number per player falls clearly short of this maximum, which suggests the extra prize genuinely changed some choices."}</p>
+<p><b>Sanity checks (chart 5).</b> Players chose the clearly better wheel in ${pct(checkRate)} of the check rounds (Theorem 4: a higher chance of the better prize is better; Theorem 3: a mixture lies strictly between its components).</p>
 
 <h3>5. Interpretation</h3>
 <p>${anySig ? "The results show that, for at least some types of round, adding the same prize to both options changed choices. Because each axiom of Herstein and Milnor is a necessary condition for a linear utility, a systematic violation of Axiom 3 means these choices cannot all be described by one linear utility. The most common pattern is consistent with the certainty effect: sure outcomes receive extra weight that linear utility does not allow." : "We found no clear evidence that adding the same prize to both options changed choices. The data are therefore consistent with Axiom 3 and with a linear utility for most players — although this does not prove the axioms hold, since finite data can only ever reject them."} Continuity (Axiom 2) was illustrated — players had switch points — but cannot be tested directly, because no finite set of choices can rule out a jump. Completeness was assumed, since every round forced a choice.</p>
@@ -332,6 +310,7 @@ $("btnCopy").onclick = async () => {
   setTimeout(() => ($("btnCopy").textContent = "Copy report text"), 2500);
 };
 $("btnPrint").onclick = () => window.print();
+function shortName(n) { const x = (n || "").toLowerCase(); return x.includes("trip") ? "trip" : x.includes("dinner") ? "dinner" : x; }
 function mode(arr) { const m = new Map(); for (const x of arr) m.set(x, (m.get(x) || 0) + 1); let best = null, n = 0; for (const [k, v] of m) if (v > n) { best = k; n = v; } return best; }
 
 // ---------- chart helpers ----------
@@ -339,174 +318,171 @@ function axisY(x0, x1, yScale, ticks, fmt) {
   return ticks.map((t) => `<line x1="${x0}" x2="${x1}" y1="${yScale(t)}" y2="${yScale(t)}" stroke="var(--grid)"/><text x="${x0 - 8}" y="${yScale(t) + 4}" text-anchor="end" font-size="12" fill="var(--text-secondary)">${fmt(t)}</text>`).join("");
 }
 
-// 1. choice curves
-function chart1(curves) {
-  const W = 1000, H = 420, L = 56, R = 150, T = 16, B = 46;
-  const xs = (k) => L + ((W - L - R) * (k - 20)) / 75;
-  const ys = (p) => T + ((H - T - B) * (100 - p)) / 100;
-  let s = axisY(L, W - R, ys, [0, 25, 50, 75, 100], (t) => t + "%");
-  s += `<line x1="${L}" x2="${W - R}" y1="${ys(50)}" y2="${ys(50)}" stroke="var(--axis)" stroke-dasharray="5 5"/><text x="${W - R + 6}" y="${ys(50) - 6}" font-size="11" fill="var(--text-secondary)">torn (50%)</text>`;
-  SOS.LEVELS.forEach((k) => (s += `<text x="${xs(k)}" y="${H - B + 20}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${k}%</text>`));
-  s += `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" font-size="13" fill="var(--text-secondary)">chance of the top prize in the plain risky wheel</text>`;
-  s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--axis)"/>`;
-  const order = ["nothing", "middle", "top", "plain"]; // reference line drawn last, on top
-  const ends = [];
-  for (const c of order) {
-    const pts = curves[c].filter((p) => p.pct != null);
-    const d = pts.map((p, i) => (i ? "L" : "M") + xs(p.k).toFixed(1) + "," + ys(p.pct).toFixed(1)).join(" ");
-    s += `<path d="${d}" fill="none" stroke="${COLORS[c]}" stroke-width="${c === "plain" ? 3 : 2}" ${c === "plain" ? 'stroke-dasharray="7 5"' : ""} stroke-linejoin="round"/>`;
-    for (const p of pts) s += `<circle cx="${xs(p.k)}" cy="${ys(p.pct)}" r="4.5" fill="${COLORS[c]}" stroke="var(--surface-1)" stroke-width="2"/>`;
-    const last = pts[pts.length - 1];
-    if (last) ends.push({ c, y: ys(last.pct) });
+// ---------- shared helpers ----------
+const PRIZE_COL = { top: "#257de0", mid: "#f47230", none: "#d9d9e0" };
+const MIXED_COL = "#6a4ce2";
+function miniPie(w, cx, cy, r) {
+  let out = "", start = 0;
+  const only = ["top", "mid", "none"].find((g) => w[g] === 100);
+  if (only) return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${PRIZE_COL[only]}" stroke="#191919" stroke-width="1.2"/>`;
+  for (const g of ["top", "mid", "none"]) {
+    const cnt = w[g]; if (!cnt) continue;
+    const a0 = -Math.PI / 2 + (start / 100) * 2 * Math.PI, a1 = a0 + (cnt / 100) * 2 * Math.PI;
+    out += `<path d="M${cx},${cy} L${(cx + r * Math.cos(a0)).toFixed(1)},${(cy + r * Math.sin(a0)).toFixed(1)} A${r},${r} 0 ${cnt > 50 ? 1 : 0} 1 ${(cx + r * Math.cos(a1)).toFixed(1)},${(cy + r * Math.sin(a1)).toFixed(1)} Z" fill="${PRIZE_COL[g]}" stroke="#fff" stroke-width="1"/>`;
+    start += cnt;
   }
-  // direct labels at the right end, de-overlapped
-  ends.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
-  for (const e of ends) s += `<text x="${W - R + 12}" y="${e.y + 4}" font-size="13" fill="var(--text-primary)">${esc(NAMES[e.c])}</text>`;
-  // hover columns
-  SOS.LEVELS.forEach((k) => {
-    const rows = ["plain", "nothing", "middle", "top"].map((c) => {
-      const p = curves[c][SOS.LEVELS.indexOf(k)];
-      return `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${COLORS[c]};margin-right:6px"></span>${esc(NAMES[c])}: <b>${p.pct == null ? "–" : Math.round(p.pct) + "%"}</b> <span style="opacity:.7">(n=${p.n})</span>`;
-    }).join("<br>");
-    s += `<rect class="col" data-k="${k}" x="${xs(k) - 18}" y="${T}" width="36" height="${H - T - B}" fill="transparent" data-tip="${esc(`<b>Top-prize chance ${k}% (plain)</b><br>chose the risky wheel:<br>${rows}`)}"/>`;
-  });
-  s += `<line id="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--text-secondary)" stroke-width="1" style="display:none;pointer-events:none"/>`;
-  $("chart1").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
-  $("legend1").innerHTML = ["plain", "nothing", "middle", "top"].map((c) => `<span><span class="sw" style="background:${COLORS[c]}${c === "plain" ? ";height:3px;background:repeating-linear-gradient(90deg,var(--ref) 0 6px,transparent 6px 10px)" : ""}"></span>${esc(NAMES[c])}${c === "plain" ? " (reference)" : ""}</span>`).join("");
-  bindTips($("chart1"));
-  const cross = $("chart1").querySelector("#cross");
-  $("chart1").querySelectorAll(".col").forEach((r) => {
-    r.addEventListener("mouseenter", () => { const x = xs(+r.dataset.k); cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.style.display = ""; });
-    r.addEventListener("mouseleave", () => (cross.style.display = "none"));
-  });
+  return out + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#191919" stroke-width="1.2"/>`;
+}
+function wheelText(w) {
+  const parts = [];
+  if (w.top) parts.push(`${w.top}% ${NAMES.topShort}`);
+  if (w.mid) parts.push(`${w.mid}% ${NAMES.midShort}`);
+  if (w.none) parts.push(`${w.none}% nothing`);
+  return w.top === 100 || w.mid === 100 ? `sure ${w.top ? NAMES.topShort : NAMES.midShort}` : parts.join(", ");
+}
+function ciStats(v) {
+  const m = SOS.mean(v), se = SOS.sd(v) / Math.sqrt(v.length);
+  return { m, lo: m - 1.96 * se, hi: m + 1.96 * se, n: v.length };
 }
 
-// 2. shifts with CIs
-function chart2(usable) {
-  const ctxs = ["nothing", "middle", "top"];
-  const stats = ctxs.map((c) => {
-    const v = usable.map((a) => a.shift[c]);
-    const m = SOS.mean(v), se = SOS.sd(v) / Math.sqrt(v.length);
-    const down = v.filter((x) => x < 0).length, up = v.filter((x) => x > 0).length, same = v.length - down - up;
-    return { c, m, lo: m - 1.96 * se, hi: m + 1.96 * se, n: v.length, down, up, same, p: SOS.signTest(down, up) };
-  });
-  const W = 1000, rowH = 56, L = 190, R = 40, T = 16, H = T + rowH * 3 + 40;
-  const lim = Math.max(20, ...stats.flatMap((s) => [Math.abs(s.lo), Math.abs(s.hi), Math.abs(s.m)]).filter((x) => isFinite(x)));
-  const span = Math.ceil(lim / 10) * 10;
-  const xs = (v) => L + ((W - L - R) * (v + span)) / (2 * span);
-  let s = "";
-  for (let t = -span; t <= span; t += 10) s += `<line x1="${xs(t)}" x2="${xs(t)}" y1="${T}" y2="${H - 30}" stroke="var(--grid)"/><text x="${xs(t)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${t > 0 ? "+" : ""}${t}</text>`;
-  s += `<line x1="${xs(0)}" x2="${xs(0)}" y1="${T}" y2="${H - 30}" stroke="var(--text-primary)" stroke-width="1.5"/>`;
-  s += `<text x="${xs(-span) + 4}" y="${T + 10}" font-size="11" fill="var(--text-secondary)">← spin at lower chances</text><text x="${xs(span) - 4}" y="${T + 10}" text-anchor="end" font-size="11" fill="var(--text-secondary)">spin at higher chances →</text>`;
-  stats.forEach((st, i) => {
-    const y = T + 24 + i * rowH;
-    s += `<text x="${L - 14}" y="${y + 4}" text-anchor="end" font-size="14" fill="var(--text-primary)">${esc(NAMES[st.c])}</text>`;
-    if (isFinite(st.lo)) s += `<line x1="${xs(st.lo)}" x2="${xs(st.hi)}" y1="${y}" y2="${y}" stroke="${COLORS[st.c]}" stroke-width="2"/><line x1="${xs(st.lo)}" x2="${xs(st.lo)}" y1="${y - 6}" y2="${y + 6}" stroke="${COLORS[st.c]}" stroke-width="2"/><line x1="${xs(st.hi)}" x2="${xs(st.hi)}" y1="${y - 6}" y2="${y + 6}" stroke="${COLORS[st.c]}" stroke-width="2"/>`;
-    if (isFinite(st.m)) s += `<circle cx="${xs(st.m)}" cy="${y}" r="8" fill="${COLORS[st.c]}" stroke="var(--surface-1)" stroke-width="2" data-tip="${esc(`<b>${NAMES[st.c]}</b><br>average shift: ${st.m.toFixed(1)} points<br>95% interval: ${isFinite(st.lo) ? st.lo.toFixed(1) + " to " + st.hi.toFixed(1) : "–"}<br>moved down ${st.down} · up ${st.up} · no change ${st.same}<br>sign test p = ${st.p.toFixed(3)}`)}"/>`;
-    s += `<rect x="${L}" y="${y - rowH / 2}" width="${W - L - R}" height="${rowH}" fill="transparent" data-tip="${esc(`<b>${NAMES[st.c]}</b><br>average shift: ${isFinite(st.m) ? st.m.toFixed(1) : "–"} points (n=${st.n})`)}" style="pointer-events:${isFinite(st.m) ? "none" : "all"}"/>`;
-  });
-  $("chart2").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
-  bindTips($("chart2"));
-  $("signtests").innerHTML = stats.map((st) =>
-    `<b>${esc(NAMES[st.c])}:</b> ${st.down} player${st.down === 1 ? "" : "s"} moved down, ${st.up} moved up, ${st.same} stayed put` +
-    (st.down + st.up ? ` — sign test p = ${st.p < 0.001 ? "&lt; 0.001" : st.p.toFixed(3)}${st.p < 0.05 ? " (unlikely to be chance)" : " (could be chance)"}` : "")
-  ).join("<br>") + `<br><span class="muted" style="font-size:13px">Based on ${usable.length} player${usable.length === 1 ? "" : "s"} with a measurable plain switch point. A shift of ±5 points is within one step of the grid.</span>`;
-}
-
-// 3. histogram of middle-prize utility
-function chart3(usable, excluded, midName, topName) {
-  const bins = Array.from({ length: 10 }, (_, i) => ({ lo: i * 10, n: 0 }));
-  for (const a of usable) bins[Math.min(9, Math.floor((a.utilityMiddle * 100) / 10))].n++;
-  const W = 520, H = 280, L = 40, R = 10, T = 14, B = 44;
+// 1. utility histogram
+function chartUtil(usable, excluded) {
+  const bins = Array.from({ length: 9 }, (_, i) => ({ lo: 10 + i * 10, n: 0 }));
+  for (const a of usable) bins[Math.max(0, Math.min(8, Math.floor((a.utilityMiddle * 100 - 10) / 10)))].n++;
+  const W = 1000, H = 300, L = 50, R = 20, T = 16, B = 50;
   const maxN = Math.max(1, ...bins.map((b) => b.n));
-  const bw = (W - L - R) / 10;
+  const bw = (W - L - R) / 9;
   const ys = (n) => T + (H - T - B) * (1 - n / maxN);
   const tickStep = maxN <= 5 ? 1 : Math.ceil(maxN / 5);
   const ticks = []; for (let t = 0; t <= maxN; t += tickStep) ticks.push(t);
   let s = axisY(L, W - R, ys, ticks, (t) => t);
   bins.forEach((b, i) => {
-    const x = L + i * bw + 1, h = H - B - ys(b.n);
-    if (b.n) s += `<path d="M${x},${H - B} V${ys(b.n) + 4} Q${x},${ys(b.n)} ${x + 4},${ys(b.n)} H${x + bw - 6} Q${x + bw - 2},${ys(b.n)} ${x + bw - 2},${ys(b.n) + 4} V${H - B} Z" fill="var(--series-1)" data-tip="${esc(`<b>${b.lo}–${b.lo + 10}%</b><br>${b.n} player${b.n === 1 ? "" : "s"}`)}"/>`;
-    if (i % 2 === 0) s += `<text x="${L + i * bw}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${b.lo}%</text>`;
+    const x = L + i * bw + 2, y = ys(b.n);
+    if (b.n) s += `<path d="M${x},${H - B} V${y + 4} Q${x},${y} ${x + 4},${y} H${x + bw - 8} Q${x + bw - 4},${y} ${x + bw - 4},${y + 4} V${H - B} Z" fill="${PRIZE_COL.mid}" data-tip="${esc(`<b>${b.lo}–${b.lo + 10}%</b><br>${b.n} player${b.n === 1 ? "" : "s"}`)}"/>`;
+    if (b.n) s += `<text x="${x + bw / 2 - 2}" y="${y - 6}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text-primary)">${b.n}</text>`;
+    s += `<text x="${L + i * bw}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${b.lo}%</text>`;
   });
   s += `<text x="${W - R}" y="${H - B + 18}" text-anchor="end" font-size="12" fill="var(--text-secondary)">100%</text>`;
   s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--axis)"/>`;
-  s += `<text x="${(L + W) / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">u(${esc(midName.toLowerCase())}) = equivalent chance of the ${esc(topName.toLowerCase())}</text>`;
-  $("chart3").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>` +
-    (excluded ? `<p class="muted" style="font-size:13px;margin:4px 0 0">${excluded} player(s) never switched in the plain rounds (value below 10% or above 90%) and are not shown.</p>` : "");
-  bindTips($("chart3"));
+  s += `<text x="${(L + W) / 2}" y="${H - 8}" text-anchor="middle" font-size="13" fill="var(--text-secondary)">value of the ${esc(NAMES.midShort)} = chance of the ${esc(NAMES.topShort)} at which the player switched to spinning</text>`;
+  s += `<text x="${L - 8}" y="${H - B - 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)"></text><text transform="translate(12,${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--text-secondary)">players</text>`;
+  $("chartUtil").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>` +
+    (excluded ? `<p class="muted" style="font-size:13px;margin:4px 0 0">${excluded} player(s) never switched in the plain rounds (value below 20% or above 95%) and are not shown.</p>` : "");
+  bindTips($("chartUtil"));
 }
 
-// 4. fit comparison (single series, horizontal bars)
-function chart4(all) {
-  const rows = [
-    ["One number for everything", SOS.mean(all.map((a) => a.oneNumberFit)), "Best single switch point across all 72 choices"],
-    ["Plain number predicts mixed rounds", SOS.mean(all.map((a) => a.plainPredictsOthers)), "Switch point from plain rounds only, used to predict the 54 mixed rounds — a true out-of-sample test"],
-    ["Separate number per round type", SOS.mean(all.map((a) => a.perContextFit)), "Four switch points per player — what you get if the extra prize is allowed to matter"],
-    ["Self-agreement (ceiling)", SOS.mean(all.map((a) => a.consistency)), "Same choice when the identical round appeared twice"],
-  ];
-  const W = 520, rowH = 50, L = 10, R = 50, T = 6, H = T + rowH * rows.length;
+// 2. main test: switch point per round type
+function chartMain(usable) {
+  const ctxs = ["plain", "nothing", "middle", "top"];
+  const titles = { plain: "Plain rounds", nothing: "+ nothing in both", middle: `+ ${NAMES.midShort} in both`, top: `+ ${NAMES.topShort} in both` };
+  const st = {};
+  for (const c of ctxs) {
+    st[c] = ciStats(usable.map((a) => a.byCtx[c].switchPct));
+    if (c !== "plain") {
+      const v = usable.map((a) => a.shift[c]);
+      st[c].shift = SOS.mean(v);
+      st[c].down = v.filter((x) => x < 0).length; st[c].up = v.filter((x) => x > 0).length; st[c].same = v.length - st[c].down - st[c].up;
+      st[c].p = SOS.signTest(st[c].down, st[c].up);
+    }
+  }
+  const W = 1000, rowH = 92, T = 34, B = 48, L = 330, R = 210, H = T + rowH * 4 + B;
+  const xs = (v) => L + ((W - L - R) * (v - 15)) / (100 - 15);
+  let s = "";
+  for (const t of [20, 30, 40, 50, 60, 70, 80, 90]) s += `<line x1="${xs(t)}" x2="${xs(t)}" y1="${T}" y2="${H - B}" stroke="var(--grid)"/><text x="${xs(t)}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${t}%</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 10}" text-anchor="middle" font-size="13" fill="var(--text-secondary)">switch point: chance of the ${esc(NAMES.topShort)} at which players start to spin</text>`;
+  const ref = st.plain.m;
+  if (isFinite(ref)) {
+    s += `<line x1="${xs(ref)}" x2="${xs(ref)}" y1="${T - 8}" y2="${H - B}" stroke="#191919" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    s += `<text x="${xs(ref)}" y="${T - 14}" text-anchor="middle" font-size="12" fill="var(--text-primary)">plain = ${Math.round(ref)}% (linear utility: every dot here)</text>`;
+  }
+  ctxs.forEach((c, i) => {
+    const y = T + i * rowH + rowH / 2;
+    if (i) s += `<line x1="0" x2="${W}" y1="${T + i * rowH}" y2="${T + i * rowH}" stroke="var(--grid)"/>`;
+    const { safe, risky } = SOS.pair(c, 60);
+    s += `<text x="8" y="${y - 18}" font-size="15" font-weight="700" fill="var(--text-primary)">${esc(titles[c])}</text>`;
+    s += miniPie(safe, 30, y + 14, 20) + `<text x="62" y="${y + 19}" font-size="12" fill="var(--text-secondary)">vs</text>` + miniPie(risky, 104, y + 14, 20);
+    s += `<text x="134" y="${y + 10}" font-size="11" fill="var(--text-secondary)">${esc(wheelText(safe))}</text><text x="134" y="${y + 26}" font-size="11" fill="var(--text-secondary)">vs ${esc(wheelText(risky))}</text>`;
+    const col = c === "plain" ? "#191919" : MIXED_COL;
+    const d = st[c];
+    if (isFinite(d.lo)) s += `<line x1="${xs(Math.max(15, d.lo))}" x2="${xs(Math.min(100, d.hi))}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`;
+    if (isFinite(d.m)) {
+      s += `<circle cx="${xs(d.m)}" cy="${y}" r="9" fill="${col}" stroke="#fff" stroke-width="2" data-tip="${esc(`<b>${titles[c]}</b><br>average switch point ${d.m.toFixed(1)}%${isFinite(d.lo) ? `<br>95% interval ${d.lo.toFixed(1)}–${d.hi.toFixed(1)}%` : ""}<br>${d.n} player${d.n === 1 ? "" : "s"}`)}"/>`;
+      s += `<text x="${xs(d.m)}" y="${y - 15}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text-primary)">${Math.round(d.m)}%</text>`;
+    }
+    if (c !== "plain" && isFinite(d.shift)) {
+      const sh = d.shift, sig = d.p < 0.05;
+      s += `<text x="${W - R + 16}" y="${y - 6}" font-size="16" font-weight="700" fill="var(--text-primary)">${sh > 0 ? "+" : ""}${sh.toFixed(1)} pts</text>`;
+      s += `<text x="${W - R + 16}" y="${y + 12}" font-size="12" fill="var(--text-secondary)">${d.down} earlier · ${d.same} same · ${d.up} later</text>`;
+      s += `<text x="${W - R + 16}" y="${y + 28}" font-size="12" fill="var(--text-secondary)">${sig ? "unlikely to be chance" : "could be chance"} (p ${d.p < 0.001 ? "< 0.001" : "= " + d.p.toFixed(2)})</text>`;
+    } else if (c === "plain") {
+      s += `<text x="${W - R + 16}" y="${y + 4}" font-size="13" fill="var(--text-secondary)">reference</text>`;
+    }
+  });
+  $("chartMain").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Shift = how far each player's own switch point moved compared with their plain rounds, averaged. "Earlier" = started spinning at a lower chance. Based on ${usable.length} player${usable.length === 1 ? "" : "s"} with a measurable plain switch point; shifts of about ±5 points are within one step of the grid.</p>`;
+  bindTips($("chartMain"));
+}
+
+// 3. detail: three small panels, plain vs one mixed version
+function chartDetail(curves) {
+  const panels = [["nothing", "+ nothing in both"], ["middle", `+ ${NAMES.midShort} in both`], ["top", `+ ${NAMES.topShort} in both`]];
+  const PW = 320, W = PW * 3, H = 280, L = 40, R = 14, T = 34, B = 44;
+  let s = "";
+  panels.forEach(([c, title], pi) => {
+    const ox = pi * PW;
+    const xs = (k) => ox + L + ((PW - L - R) * (k - 20)) / 75;
+    const ys = (p) => T + ((H - T - B) * (100 - p)) / 100;
+    s += `<text x="${ox + L}" y="18" font-size="14" font-weight="700" fill="var(--text-primary)">${esc(title)}</text>`;
+    for (const t of [0, 50, 100]) s += `<line x1="${ox + L}" x2="${ox + PW - R}" y1="${ys(t)}" y2="${ys(t)}" stroke="${t === 50 ? "var(--axis)" : "var(--grid)"}" ${t === 50 ? 'stroke-dasharray="4 4"' : ""}/><text x="${ox + L - 6}" y="${ys(t) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${t}%</text>`;
+    if (pi === 0) s += `<text x="${ox + PW - R}" y="${ys(50) - 5}" text-anchor="end" font-size="10" fill="var(--text-secondary)">torn</text>`;
+    for (const k of [20, 40, 60, 80, 95]) s += `<text x="${xs(k)}" y="${H - B + 16}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${k}%</text>`;
+    for (const [key, col, dash, w] of [["plain", "#8a8a8a", 'stroke-dasharray="6 4"', 2], [c, MIXED_COL, "", 2.5]]) {
+      const pts = curves[key].filter((p) => p.pct != null);
+      s += `<path d="${pts.map((p, i) => (i ? "L" : "M") + xs(p.k).toFixed(1) + "," + ys(p.pct).toFixed(1)).join(" ")}" fill="none" stroke="${col}" stroke-width="${w}" ${dash} stroke-linejoin="round"/>`;
+      for (const p of pts) s += `<circle cx="${xs(p.k)}" cy="${ys(p.pct)}" r="${key === "plain" ? 3 : 4}" fill="${col}" stroke="#fff" stroke-width="1.5" data-tip="${esc(`<b>${key === "plain" ? "Plain" : title}</b><br>plain trip chance ${p.k}%<br>${Math.round(p.pct)}% chose the risky wheel (n=${p.n})`)}"/>`;
+    }
+    s += `<line x1="${ox + L}" x2="${ox + PW - R}" y1="${H - B}" y2="${H - B}" stroke="var(--axis)"/>`;
+  });
+  s += `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">chance of the ${esc(NAMES.topShort)} in the plain risky wheel</text>`;
+  $("chartDetail").innerHTML = `<div class="legend"><span><span class="sw" style="background:repeating-linear-gradient(90deg,#8a8a8a 0 6px,transparent 6px 10px)"></span>Plain rounds</span><span><span class="sw" style="background:${MIXED_COL}"></span>Mixed version (named above each panel)</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
+  bindTips($("chartDetail"));
+}
+
+// 4. one number vs self-agreement
+function hbars(id, rows, color) {
+  const W = 520, rowH = 54, L = 10, R = 56, T = 4, H = T + rowH * rows.length;
   const xs = (v) => L + (W - L - R) * v;
   let s = "";
-  rows.forEach(([name, v, desc], i) => {
+  rows.forEach(([name, v, desc, col], i) => {
     const y = T + i * rowH;
-    s += `<text x="${L}" y="${y + 14}" font-size="13" fill="var(--text-primary)">${esc(name)}</text>`;
-    s += `<rect x="${L}" y="${y + 22}" width="${W - L - R}" height="14" rx="4" fill="var(--surface-2)"/>`;
-    if (!isNaN(v)) s += `<rect x="${L}" y="${y + 22}" width="${Math.max(0, xs(v) - L)}" height="14" rx="4" fill="${i === 3 ? "var(--text-secondary)" : "var(--series-1)"}" data-tip="${esc(`<b>${name}</b><br>${(100 * v).toFixed(1)}%<br>${desc}`)}"/>`;
-    s += `<text x="${W - R + 8}" y="${y + 33}" font-size="13" font-weight="600" fill="var(--text-primary)">${fmtPct(v)}</text>`;
+    s += `<text x="${L}" y="${y + 15}" font-size="14" fill="var(--text-primary)">${esc(name)}</text>`;
+    s += `<rect x="${L}" y="${y + 24}" width="${W - L - R}" height="16" rx="4" fill="var(--surface-2)"/>`;
+    if (!isNaN(v)) s += `<rect x="${L}" y="${y + 24}" width="${Math.max(0, xs(v) - L)}" height="16" rx="4" fill="${col || color}" data-tip="${esc(`<b>${name}</b><br>${(100 * v).toFixed(1)}%<br>${desc}`)}"/>`;
+    s += `<text x="${W - R + 8}" y="${y + 37}" font-size="14" font-weight="700" fill="var(--text-primary)">${fmtPct(v)}</text>`;
   });
-  $("chart4").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
-  bindTips($("chart4"));
+  $(id).innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
+  bindTips($(id));
+}
+function chartFit(all) {
+  hbars("chartFit", [
+    ["Explained by one number per player", SOS.mean(all.map((a) => a.oneNumberFit)), "Best single switch point across all 72 choices", MIXED_COL],
+    ["Most any model could explain", SOS.mean(all.map((a) => (1 + a.consistency) / 2)), "Players gave the same answer to a repeated round " + fmtPct(SOS.mean(all.map((a) => a.consistency))) + " of the time. When the two answers differ, any model can match only one of them, so this is the maximum.", "#8a8a8a"],
+  ]);
 }
 
-// 5. RT vs distance
-function chart5(all) {
-  const buckets = [[0, 10, "0–10"], [10, 20, "10–20"], [20, 30, "20–30"], [30, 45, "30–45"], [45, 100, "45+"]];
-  const pts = buckets.map(([lo, hi, lab]) => {
-    const rts = all.flatMap((a) => a.rtByDist.filter((r) => r.dist >= lo && r.dist < hi && r.rt > 150 && r.rt < 30000).map((r) => r.rt));
-    return { lab, v: rts.length ? SOS.median(rts) / 1000 : null, n: rts.length };
-  });
-  const W = 520, H = 260, L = 44, R = 16, T = 14, B = 48;
-  const maxV = Math.max(1, ...pts.map((p) => p.v || 0)) * 1.15;
-  const xs = (i) => L + ((W - L - R) * (i + 0.5)) / pts.length;
-  const ys = (v) => T + (H - T - B) * (1 - v / maxV);
-  const step = maxV > 4 ? 1 : 0.5; const ticks = []; for (let t = 0; t <= maxV; t += step) ticks.push(t);
-  let s = axisY(L, W - R, ys, ticks, (t) => t.toFixed(step < 1 ? 1 : 0) + "s");
-  const good = pts.map((p, i) => ({ ...p, i })).filter((p) => p.v != null);
-  s += `<path d="${good.map((p, j) => (j ? "L" : "M") + xs(p.i) + "," + ys(p.v)).join(" ")}" fill="none" stroke="var(--series-1)" stroke-width="2"/>`;
-  for (const p of good) s += `<circle cx="${xs(p.i)}" cy="${ys(p.v)}" r="5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2" data-tip="${esc(`<b>${p.lab} points from switch point</b><br>median ${p.v.toFixed(2)}s · ${p.n} choices`)}"/>`;
-  pts.forEach((p, i) => (s += `<text x="${xs(i)}" y="${H - B + 18}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">${p.lab}</text>`));
-  s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--axis)"/>`;
-  s += `<text x="${(L + W) / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--text-secondary)">distance from own switch point (percentage points)</text>`;
-  $("chart5").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
-  bindTips($("chart5"));
-}
-
-// 6. checks
-function chart6(all) {
+// 5. checks
+function chartChecks(all) {
   const labels = {
-    "more-top-chance": "60% top beats 40% top (Th. 4)",
+    "more-top-chance": "60% top prize beats 40% (Th. 4)",
     "mix-beats-middle": "½ top + ½ middle beats sure middle (Th. 3)",
     "middle-beats-mix": "sure middle beats ½ middle + ½ nothing (Th. 3)",
     "top-beats-mix": "sure top beats 70% top + 30% middle (Th. 3)",
   };
-  const res = Object.keys(labels).map((id) => {
-    const ts = RAW.filter((s) => all.some((a) => a.id === s.participantId)).flatMap((s) => (s.trials || []).filter((t) => t.checkId === id));
-    return { id, rate: ts.length ? ts.filter((t) => t.correct).length / ts.length : NaN, n: ts.length };
+  const rows = Object.keys(labels).map((id) => {
+    const ts = RAW.flatMap((s) => (s.trials || []).filter((t) => t.checkId === id));
+    return [labels[id], ts.length ? ts.filter((t) => t.correct).length / ts.length : NaN, `chose the better wheel (n=${ts.length})`];
   });
-  const W = 520, rowH = 46, L = 10, R = 50, T = 4, H = T + rowH * res.length;
-  const xs = (v) => L + (W - L - R) * v;
-  let s = "";
-  res.forEach((r, i) => {
-    const y = T + i * rowH;
-    s += `<text x="${L}" y="${y + 14}" font-size="13" fill="var(--text-primary)">${esc(labels[r.id])}</text>`;
-    s += `<rect x="${L}" y="${y + 22}" width="${W - L - R}" height="14" rx="4" fill="var(--surface-2)"/>`;
-    if (!isNaN(r.rate)) s += `<rect x="${L}" y="${y + 22}" width="${Math.max(0, xs(r.rate) - L)}" height="14" rx="4" fill="var(--series-1)" data-tip="${esc(`<b>${labels[r.id]}</b><br>${(100 * r.rate).toFixed(0)}% chose the better wheel (n=${r.n})`)}"/>`;
-    s += `<text x="${W - R + 8}" y="${y + 33}" font-size="13" font-weight="600" fill="var(--text-primary)">${fmtPct(r.rate)}</text>`;
-  });
-  $("chart6").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${s}</svg>`;
-  bindTips($("chart6"));
+  hbars("chartChecks", rows, "#257de0");
 }
 
 // table
